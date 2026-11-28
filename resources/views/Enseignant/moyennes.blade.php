@@ -87,17 +87,22 @@
                         Semestre {{ $item['semestre']->libelle }}
                     </h5>
                     <div class="table-responsive">
-                        <table class="table table-bordered table-striped table-moyennes">
+                       <table class="table table-bordered table-striped table-moyennes">
                             <colgroup>
-                                <col style="width: 20%">
-                                <col style="width: 55%">
-                                <col style="width: 25%">
+                                <col style="width: 12%">
+                                <col style="width: 28%">
+                                <col style="width: 15%">
+                                <col style="width: 15%">
+                                <col style="width: 15%">
                             </colgroup>
                             <thead>
                                 <tr>
                                     <th>Code Module</th>
                                     <th>Intitulé du module</th>
-                                    <th>Note d'examen /20</th>
+                                    <th>Note Normale /20</th>
+                                    <th>Note Rattrapage /20</th>
+                                    <th>Note Retenue /20</th>
+                                    <th>Statut</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -108,18 +113,46 @@
                                             {{ $module->intitule }}
                                         </td>
                                         <td>
-                                            @if($module->note !== null)
-                                                {{ number_format($module->note, 2) }}/20
+                                            @if($module->note_normale !== null)
+                                                {{ number_format($module->note_normale, 2) }}/20
                                             @else
-                                                <span class="text-muted">
-                                                    Non saisie
-                                                </span>
+                                                <span class="text-muted">Non saisie</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if($module->note_rattrapage !== null)
+                                                {{ number_format($module->note_rattrapage, 2) }}/20
+                                            @else
+                                                <span class="text-muted">Non saisie</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if($module->note_retenue !== null)
+                                                <strong>
+                                                    {{ number_format($module->note_retenue, 2) }}/20
+                                                </strong>
+                                            @else
+                                                <span class="text-muted">Non saisie</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if($module->statut === 'Validé')
+                                                <span class="badge bg-success">Validé</span>
+
+                                            @elseif($module->statut === 'Validé par compensation')
+                                                <span class="badge bg-info">Validé par compensation</span>
+
+                                            @elseif($module->statut === 'Non validé')
+                                                <span class="badge bg-danger">Non validé</span>
+
+                                            @else
+                                                <span class="badge bg-secondary">En attente</span>
                                             @endif
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="3" class="text-center">
+                                        <td colspan="6" class="text-center">
                                             Aucun module trouvé.
                                         </td>
                                     </tr>

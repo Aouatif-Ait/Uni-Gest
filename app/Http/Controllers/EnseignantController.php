@@ -331,6 +331,7 @@ class EnseignantController extends Controller{
             'idFiliere' => 'required|integer',
             'idSemestre' => 'required|integer',
             'idModule' => 'required|integer',
+            'typeSession' => 'required|in:Normale,Rattrapage',
         ]);
 
         //3. Récupirer l'annèe universitaire actuelle
@@ -340,22 +341,24 @@ class EnseignantController extends Controller{
         $examen = DB::table('Affectation as A')
             ->join('Module as M', 'A.IDMODULE', '=', 'M.IDMODULE')
             ->join('Semestre as S', 'M.IDSEMESTRE', '=', 'S.IDSEMESTRE')
-            ->join('Examen as E', 'M.IDEXAMEN', '=', 'E.IDEXAMEN')
+            ->join('Examen as E', 'M.IDMODULE', '=', 'E.IDMODULE')
             ->join('Sessionexamen as SX', 'E.IDSX', '=', 'SX.IDSX')
             ->where('A.IDENSG', $enseignant->IDENSG)
             ->where('A.IDANNEE', $annee->IDANNEE)
             ->where('M.IDMODULE', $request->idModule)
+            ->where('A.IDMODULE', $request->idModule)
             ->where('S.IDSEMESTRE', $request->idSemestre)
             ->where('S.IDFILIERE', $request->idFiliere)
             ->where('SX.IDANNEE', $annee->IDANNEE)
             ->where('SX.IDSEMESTRE', $request->idSemestre)
+            ->where('SX.type_session', $request->typeSession)
             ->select('E.IDEXAMEN')
             ->first();
 
         if (!$examen) {
-            return back()
-                ->withInput()
-                ->with('error', 'Aucun examen trouvé pour ce module.');
+            return response()->json([
+                'message' => 'Aucun examen trouvé pour cette session et ce module.'
+            ], 404);
         }
 
         // 5. Récupérer les étudiants convoqués à cet examen et inscrits dans la filière pendant l'année actuelle
@@ -403,6 +406,7 @@ class EnseignantController extends Controller{
             'idExamen' => 'required|integer',
             'notes' => 'required|array',
             'notes.*' => 'nullable|numeric|min:0|max:20',
+            'typeSession' => 'required|in:Normale,Rattrapage',
         ]);
 
         //récuperer l'annèe universitaire actuelle
@@ -412,13 +416,14 @@ class EnseignantController extends Controller{
         $examen = DB::table('Affectation as A')
             ->join('Module as M', 'A.IDMODULE', '=', 'M.IDMODULE')
             ->join('Semestre as S', 'M.IDSEMESTRE', '=', 'S.IDSEMESTRE')
-            ->join('Examen as E', 'M.IDEXAMEN', '=', 'E.IDEXAMEN')
+            ->join('Examen as E', 'M.IDMODULE', '=', 'E.IDMODULE')
             ->join('Sessionexamen as SX', 'E.IDSX', '=', 'SX.IDSX')
             ->where('A.IDENSG', $enseignant->IDENSG)
             ->where('A.IDANNEE', $annee->IDANNEE)
             ->where('M.IDMODULE', $validated['idModule'])
             ->where('S.IDSEMESTRE', $validated['idSemestre'])
             ->where('S.IDFILIERE', $validated['idFiliere'])
+            ->where('SX.type_session', $validated['typeSession'])
             ->where('SX.IDANNEE', $annee->IDANNEE)
             ->where('SX.IDSEMESTRE', $validated['idSemestre'])
             ->where('E.IDEXAMEN', $validated['idExamen'])
@@ -500,12 +505,10 @@ class EnseignantController extends Controller{
     }
 
     public function moyennes(){
-    
         //recuperer les années universetaire
         $annees = DB::table('Anneeuniv')
         ->orderByDesc('date_debut')
         ->get();
-
         //recuperer les cne des etudiants
         $cne = DB::table('Etudiant')
         ->orderByDesc('cne')
@@ -516,10 +519,10 @@ class EnseignantController extends Controller{
  
     private function calculerMoyenneSemestre($modules){
         $toutesNotesSaisies = $modules->isNotEmpty()
-            && $modules->every(fn($module) => $module->note !== null);
+            && $modules->every(fn($module) => $module->note_retenue !== null);
 
         return $toutesNotesSaisies
-            ? round($modules->avg('note'), 2)
+            ? round($modules->avg('note_retenue'), 2)
             : null;
     }
     public function rechercherMoyennes(Request $request){
@@ -570,45 +573,69 @@ class EnseignantController extends Controller{
             //Fonction pour récupérer les modules et leurs notes d'un semestre durant une année universitaire donnée.
             $chargerModules = function ($idSemestre, $idAnnee) use ($etudiant) {
                 return DB::table('Module as M')
-                    ->leftJoin('Examen as EX', 'M.IDEXAMEN', '=', 'EX.IDEXAMEN')
-                    ->leftJoin('Sessionexamen as SX', function ($join) use ($idSemestre, $idAnnee) {
-                        $join->on('EX.IDSX', '=', 'SX.IDSX')
-                            ->where('SX.IDSEMESTRE', '=', $idSemestre)
-                            ->where('SX.IDANNEE', '=', $idAnnee);
+                    // Examen de la session Normale
+                    ->leftJoin('Examen as EN', function ($join) use ($idSemestre, $idAnnee) {
+                        $join->on('M.IDMODULE', '=', 'EN.IDMODULE')
+                            ->whereIn('EN.IDSX', function ($query) use ($idSemestre, $idAnnee) {
+                                $query->select('IDSX')
+                                    ->from('Sessionexamen')
+                                    ->where('IDSEMESTRE', $idSemestre)
+                                    ->where('IDANNEE', $idAnnee)
+                                    ->where('type_session', 'Normale');
+                            });
                     })
-                    ->leftJoin('NoteEtudiant as NE', function ($join) use ($etudiant) {
-                        $join->on('NE.IDEXAMEN', '=', 'EX.IDEXAMEN')
-                            ->where('NE.IDETUD', '=', $etudiant->IDETUD)
-                            ->whereNotNull('SX.IDSX');
+                    // Note Normale
+                    ->leftJoin('NoteEtudiant as NEN', function ($join) use ($etudiant) {
+                        $join->on('NEN.IDEXAMEN', '=', 'EN.IDEXAMEN')
+                            ->where('NEN.IDETUD', $etudiant->IDETUD);
                     })
-                    ->leftJoin('Note as N', 'NE.IDNOTE', '=', 'N.IDNOTE')
+                    ->leftJoin('Note as NN', 'NEN.IDNOTE', '=', 'NN.IDNOTE')
+                    // Examen de la session Rattrapage
+                    ->leftJoin('Examen as ER', function ($join) use ($idSemestre, $idAnnee) {
+                        $join->on('M.IDMODULE', '=', 'ER.IDMODULE')
+                            ->whereIn('ER.IDSX', function ($query) use ($idSemestre, $idAnnee) {
+                                $query->select('IDSX')
+                                    ->from('Sessionexamen')
+                                    ->where('IDSEMESTRE', $idSemestre)
+                                    ->where('IDANNEE', $idAnnee)
+                                    ->where('type_session', 'Rattrapage');
+                            });
+                    })
+                    // Note Rattrapage
+                    ->leftJoin('NoteEtudiant as NER', function ($join) use ($etudiant) {
+                        $join->on('NER.IDEXAMEN', '=', 'ER.IDEXAMEN')
+                            ->where('NER.IDETUD', $etudiant->IDETUD);
+                    })
+                    ->leftJoin('Note as NR', 'NER.IDNOTE', '=', 'NR.IDNOTE')
                     ->where('M.IDSEMESTRE', $idSemestre)
                     ->select(
                         'M.IDMODULE',
                         'M.code_mdl',
                         'M.intitule',
-                        'N.valeur as note'
-                    )
+                        'NN.valeur as note_normale',
+                        'NR.valeur as note_rattrapage' )
+                    ->selectRaw('
+                        CASE
+                            WHEN NN.valeur IS NULL THEN NR.valeur
+                            WHEN NR.valeur IS NULL THEN NN.valeur
+                            ELSE GREATEST(NN.valeur, NR.valeur)
+                        END as note_retenue
+                    ')
                     ->orderBy('M.code_mdl')
                     ->get();
             };
             foreach ($inscriptions as $inscription) {
-
                 // Tous les semestres de la filière
                 $semestres = DB::table('Semestre')
                     ->where('IDFILIERE', $inscription->IDFILIERE)
                     ->orderBy('libelle')
                     ->get();
                 $semestresResultats = [];
-
                 // Initialisation des moyennes par année d'étude
                 $moyennesParAnnee = [];
-
                 for ($i = 1; $i <= $inscription->duree; $i++) {
-                    $moyennesParAnnee[$i] = [];
-                }
+                    $moyennesParAnnee[$i] = []; }
                 foreach ($semestres as $semestre) {
-
                     // Modules du semestre durant l'année universitaire choisie
                     $modules = $chargerModules(
                         $semestre->IDSEMESTRE,
@@ -617,7 +644,31 @@ class EnseignantController extends Controller{
                     // Vérifier si toutes les notes sont saisies
                     $moyenneSemestre = $this->calculerMoyenneSemestre($modules);
                     $toutesNotesSaisies = $moyenneSemestre !== null;
-                    // Identifier l'année d'étude à partir du semestre
+                    //Statut de chaque module
+                    $modules = $modules->map(function ($module) use ($moyenneSemestre) {
+
+                        if ($module->note_retenue === null) {
+                            $module->statut = 'En attente';
+                        }
+                        elseif ($module->note_retenue >= 10) {
+                            $module->statut = 'Validé';
+                        }
+                        elseif ($module->note_retenue < 5) {
+                            $module->statut = 'Non validé';
+                        }
+                        elseif ($moyenneSemestre === null) {
+                            $module->statut = 'En attente';
+                        }
+                        elseif ($moyenneSemestre >= 10) {
+                            $module->statut = 'Validé par compensation';
+                        }
+                        else {
+                            $module->statut = 'Non validé';
+                        }
+
+                        return $module;
+                    });
+                                        // Identifier l'année d'étude à partir du semestre
                     if (preg_match('/^S([0-9]+)$/i', trim($semestre->libelle), $matches)) {
                         $numeroSemestre = (int) $matches[1];
                         $numeroAnnee = (int) ceil($numeroSemestre / 2);
@@ -625,6 +676,7 @@ class EnseignantController extends Controller{
                             $moyennesParAnnee[$numeroAnnee][] = $moyenneSemestre;
                         }
                     }
+
                     $semestresResultats[] = [
                         'semestre' => $semestre,
                         'modules' => $modules,
@@ -641,7 +693,6 @@ class EnseignantController extends Controller{
                         : null;
                     $moyennesAnnees[$numeroAnnee] = $moyenneAnnee;
                 }
-
                 // Calcul de la moyenne générale du cursus
                 // Récupérer toutes les inscriptions de l'étudiant
                 // dans cette filière, classées chronologiquement.
@@ -651,10 +702,8 @@ class EnseignantController extends Controller{
                     ->where('I.IDFILIERE', $inscription->IDFILIERE)
                     ->orderBy('A.date_debut')
                     ->get();
-
                 // Moyennes annuelles de tout le cursus
                 $moyennesAnneesCursus = [];
-
                 // Parcourir les années selon la durée du cycle
                 for ($anneeEtude = 1; $anneeEtude <= $inscription->duree; $anneeEtude++) {
                     $inscriptionCursus = $inscriptionsCursus->get($anneeEtude - 1);
@@ -663,14 +712,11 @@ class EnseignantController extends Controller{
                     for (
                         $numeroSemestre = (2 * $anneeEtude) - 1;
                         $numeroSemestre <= (2 * $anneeEtude);
-                        $numeroSemestre++
-                    ) {
-
+                        $numeroSemestre++ ) {
                         $libelleRecherche = 'S' . $numeroSemestre;
                         $semestreCursus = $semestres->first(
                             fn($s) => strtoupper(trim($s->libelle)) === $libelleRecherche
                         );
-
                         // Vérifier l'existence de l'inscription et du semestre
                         if (!$inscriptionCursus || !$semestreCursus) {
                             $moyennesDeuxSemestres[] = null;
@@ -682,11 +728,9 @@ class EnseignantController extends Controller{
                             $semestreCursus->IDSEMESTRE,
                             $inscriptionCursus->IDANNEE
                         );
-
                         $moyenneSemestreCursus = $this->calculerMoyenneSemestre($modulesCursus);
                         $moyennesDeuxSemestres[] = $moyenneSemestreCursus;
                     }
-
                     // Calculer la moyenne annuelle uniquement
                     // si les deux semestres sont complets.
                     $moyenneAnneeCursus = count($moyennesDeuxSemestres) === 2

@@ -236,7 +236,7 @@ class EnseignantController extends Controller{
         return view('Enseignant.Modulesetudiants', compact('modules'));
     }
 
-    public function recupererannee(){
+    private function recupererannee(){
         //récupirer l'annèe universitaire actuelle
         $annee = DB::table('Anneeuniv')
             ->whereDate('date_debut', '<=', now())
@@ -249,6 +249,20 @@ class EnseignantController extends Controller{
         return $annee;
     }
 
+    private function recupererFilieres($enseignant, $annee){
+        //récuperer les filères
+        return DB::table('Affectation')
+            ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
+            ->join('Semestre', 'Module.IDSEMESTRE', '=', 'Semestre.IDSEMESTRE')
+            ->join('Filiere', 'Semestre.IDFILIERE', '=', 'Filiere.IDFILIERE')
+            ->where('Affectation.IDENSG', $enseignant->IDENSG)
+            ->where('Affectation.IDANNEE', $annee->IDANNEE)
+            ->select('Filiere.IDFILIERE', 
+                    'Filiere.nom')
+            ->distinct()
+            ->orderBy('Filiere.nom')
+            ->get();
+    }
     public function getFilieres(){
         // Récupérer l'enseignant connecté
         $enseignant = $this->recupererenseignant();
@@ -256,20 +270,8 @@ class EnseignantController extends Controller{
         //récupirer l'annèe universitaire actuelle
         $annee = $this->recupererannee();
 
-        //récupirer les filères
-        $filieres = DB::table('Affectation')
-            ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
-            ->join('Semestre', 'Module.IDSEMESTRE', '=', 'Semestre.IDSEMESTRE')
-            ->join('Filiere', 'Semestre.IDFILIERE', '=', 'Filiere.IDFILIERE')
-            ->where('Affectation.IDENSG', $enseignant->IDENSG)
-            ->where('Affectation.IDANNEE', $annee->IDANNEE)
-            ->select(
-                'Filiere.IDFILIERE',
-                'Filiere.nom'
-            )
-            ->distinct()
-            ->orderBy('Filiere.nom')
-            ->get();
+        //récuperer les filères
+        $filieres = $this->recupererFilieres($enseignant, $annee);
 
         return view('Enseignant.gestionNotes', compact('filieres'));
     }
@@ -321,7 +323,7 @@ class EnseignantController extends Controller{
     }
 
     public function afficherEtudiants(Request $request){
-        // Récupérer l'enseignant connecté
+        // 1. Récupérer l'enseignant connecté
         $enseignant = $this->recupererenseignant();
 
         // 2. Valider les sélections
@@ -331,7 +333,7 @@ class EnseignantController extends Controller{
             'idModule' => 'required|integer',
         ]);
 
-        //récupirer l'annèe universitaire actuelle
+        //3. Récupirer l'annèe universitaire actuelle
         $annee = $this->recupererannee();
 
         // 4. Vérifier que le module appartient à l'enseignant et récupérer son examen
@@ -383,18 +385,6 @@ class EnseignantController extends Controller{
                 ->orderBy('U.prenom')
                 ->get();
 
-        // 6. Retourner vers la même page
-            $filieres = DB::table('Affectation')
-                ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
-                ->join('Semestre', 'Module.IDSEMESTRE', '=', 'Semestre.IDSEMESTRE')
-                ->join('Filiere', 'Semestre.IDFILIERE', '=', 'Filiere.IDFILIERE')
-                ->where('Affectation.IDENSG', $enseignant->IDENSG)
-                ->where('Affectation.IDANNEE', $annee->IDANNEE)
-                ->select('Filiere.IDFILIERE', 'Filiere.nom')
-                ->distinct()
-                ->orderBy('Filiere.nom')
-                ->get();
-
             return response()->json([
                 'etudiants' => $etudiants,
                 'examen' => $examen
@@ -417,12 +407,6 @@ class EnseignantController extends Controller{
 
         //récuperer l'annèe universitaire actuelle
         $annee = $this->recupererannee();
-
-        if (!$annee) {
-            return response()->json([
-                'message' => 'Aucune année universitaire active.'
-            ], 422);
-        }
 
         //vérifier que l'examen appartient au module et que l'enseignant est affecté à ce module
         $examen = DB::table('Affectation as A')
@@ -530,6 +514,14 @@ class EnseignantController extends Controller{
         return view('Enseignant.moyennes', compact('annees', 'cne'));
     }
  
+    private function calculerMoyenneSemestre($modules){
+        $toutesNotesSaisies = $modules->isNotEmpty()
+            && $modules->every(fn($module) => $module->note !== null);
+
+        return $toutesNotesSaisies
+            ? round($modules->avg('note'), 2)
+            : null;
+    }
     public function rechercherMoyennes(Request $request){
         $request->validate([
             'cne' => 'required|string',
@@ -623,12 +615,8 @@ class EnseignantController extends Controller{
                         $request->idAnnee
                     );
                     // Vérifier si toutes les notes sont saisies
-                    $toutesNotesSaisies = $modules->isNotEmpty()
-                        && $modules->every(fn($module) => $module->note !== null);
-                    // Moyenne du semestre
-                    $moyenneSemestre = $toutesNotesSaisies
-                        ? round($modules->avg('note'), 2)
-                        : null;
+                    $moyenneSemestre = $this->calculerMoyenneSemestre($modules);
+                    $toutesNotesSaisies = $moyenneSemestre !== null;
                     // Identifier l'année d'étude à partir du semestre
                     if (preg_match('/^S([0-9]+)$/i', trim($semestre->libelle), $matches)) {
                         $numeroSemestre = (int) $matches[1];
@@ -695,11 +683,7 @@ class EnseignantController extends Controller{
                             $inscriptionCursus->IDANNEE
                         );
 
-                        $notesCompletes = $modulesCursus->isNotEmpty()
-                            && $modulesCursus->every(fn($module) => $module->note !== null);
-                        $moyenneSemestreCursus = $notesCompletes
-                            ? round($modulesCursus->avg('note'), 2)
-                            : null;
+                        $moyenneSemestreCursus = $this->calculerMoyenneSemestre($modulesCursus);
                         $moyennesDeuxSemestres[] = $moyenneSemestreCursus;
                     }
 

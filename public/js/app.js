@@ -170,9 +170,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const filiere = document.getElementById('filiere');
     const semestre = document.getElementById('semestre');
     const module = document.getElementById('module');
+    const typeSession = document.getElementById('typeSession');
 
     // Vérifier que les éléments existent sur la page
-    if (!filiere || !semestre || !module) {
+    if (!filiere || !semestre || !module || !typeSession) {
         return;
     }
     // URLs des routes Laravel
@@ -233,7 +234,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(error => console.error(error));
     });
 
-    // 8. GESTION DES NOTES PAR AJAX 
+    // 8. GESTION DES NOTES PAR AJAX
     const formNotes = document.getElementById('formNotes');
     if (formNotes) {
         const table = document.getElementById('tableEtudiants');        
@@ -242,6 +243,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const idExamenInput = document.getElementById('idExamen');
         const btnAfficher = document.getElementById('btnAfficher');
         const btnEnregistrer = document.getElementById('btnEnregistrerNotes');
+
+        // Réinitialiser les résultats lorsque le module change
+        module.addEventListener('change', function () {
+            typeSession.value = '';
+            idExamenInput.value = '';
+            table.innerHTML = '';
+            infoExamen.textContent = '';
+            message.textContent = '';
+            btnEnregistrer.disabled = true;
+        });
 
         if (!btnAfficher || !btnEnregistrer) {
             console.error('Bouton introuvable :', {
@@ -254,6 +265,11 @@ document.addEventListener('DOMContentLoaded', function () {
         // AFFICHER LES ETUDIANTS
         formNotes.addEventListener('submit', function (e) {
             e.preventDefault();
+
+            if (!typeSession.value) {
+                message.textContent = 'Veuillez choisir une session.';
+                return;
+            }
             btnAfficher.disabled = true;
             btnAfficher.textContent = 'Chargement...';
             btnEnregistrer.disabled = true;

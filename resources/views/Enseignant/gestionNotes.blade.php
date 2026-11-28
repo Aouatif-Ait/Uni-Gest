@@ -28,8 +28,8 @@
             <select id="filiere" name="idFiliere" required>
                 <option value="">Choisir une filière</option>
                 @foreach($filieres as $fil)
-                    <option value="{{ $fil->IDFILIERE }}" >
-                        @selected(old('idFiliere') == $fil->IDFILIERE)
+                    <option value="{{ $fil->IDFILIERE }}"
+                        @selected(old('idFiliere') == $fil->IDFILIERE)>
                         {{ $fil->nom }}
                     </option>
                 @endforeach
@@ -52,11 +52,23 @@
             </select>
         </div>
         <br>
+         {{-- Type de session --}}
+        <div class="form-group">
+            <label for="typeSession">Session d'examen</label>
+            <select id="typeSession" name="typeSession" required>
+                <option value="">Choisir une session</option>
+                <option value="Normale">Normale</option>
+                <option value="Rattrapage">Rattrapage</option>
+            </select>
+        </div>
+        <br>
         <button type="submit" id="btnAfficher">
             Afficher les étudiants
         </button>
+       
     </section>
     <br>
+    
     {{-- Liste des étudiants --}}
     <section class="card">
         <h2>Liste des étudiants</h2>

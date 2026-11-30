@@ -128,33 +128,33 @@ Route::middleware('auth')->group(function () {
         EnseignantController::class,
         'getFilieres'
     ])->name('Enseignant.gestionNotes');
-
+    //les semestres de de chaque module 
     Route::get(
     '/enseignant/semestres/{idFiliere}',[
         EnseignantController::class, 
         'getSemestres'
     ])->name('Enseignant.semestres');
-
+    //les modules de chaque filieres
     Route::get('/enseignant/modules/{idSemestre}', [
         EnseignantController::class,
         'getModules'
     ])->name('Enseignant.getModules');
-
+    //affichages des etudiants de chaque modules
     Route::post('/enseignant/notes/etudiants', [
         EnseignantController::class,
     'afficherEtudiants'
     ])->name('Enseignant.afficherEtudiants');
-
+    //enregister les motes
     Route::post('/enseignant/notes/enregistrer', [
         EnseignantController::class,
     'enregistrerNotes'
     ])->name('Enseignant.enregistrerNotes');
-
+    //caluler les moyennes
     Route::get('/enseignant/moyennes', [
         EnseignantController::class,
         'moyennes'
     ])->name('Enseignant.moyennes');
-
+    //rechercher les moyennes des etudiants
     Route::post('/enseignant/moyennes/rechercher', [
         EnseignantController::class,
         'rechercherMoyennes'

@@ -22,12 +22,13 @@ class Cours extends Model
         'IDENSG',
     ];
 
-    public function enseignant(): BelongsTo
-    {
+    public function enseignant(): BelongsTo{
         return $this->belongsTo(
             Enseignant::class,
             'IDENSG',
             'IDENSG'
         );
     }
+
+    
 }

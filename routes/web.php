@@ -154,11 +154,37 @@ Route::middleware('auth')->group(function () {
         EnseignantController::class,
         'moyennes'
     ])->name('Enseignant.moyennes');
+
     //rechercher les moyennes des etudiants
     Route::post('/enseignant/moyennes/rechercher', [
         EnseignantController::class,
         'rechercherMoyennes'
     ])->name('Enseignant.rechercherMoyennes');
+
+    // Supports de cours
+    Route::get('/enseignant/cours', [
+        EnseignantController::class,
+        'mesCours'
+    ])->name('Enseignant.cours');
+
+    // Formulaire de dépôt
+    Route::get('/enseignant/cours/create', [
+        EnseignantController::class,
+        'creerCours'
+    ])->name('Enseignant.cours.create');
+
+    // Enregistrement du document
+    Route::post('/enseignant/cours', [
+        EnseignantController::class,
+        'enregistrerCours'
+    ])->name('Enseignant.cours.store');
+
+    // Suppression du document
+    Route::delete('/enseignant/cours/{id}', [
+        EnseignantController::class,
+        'supprimerCours'
+    ])->name('Enseignant.cours.destroy');
+
 });
 
 /*use Illuminate\Http\Request;

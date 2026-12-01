@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Etudiant;
 use App\Models\Utilisateur;
 use App\Models\Enseignant;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use App\Models\Cours;
 
 class EnseignantController extends Controller{
 
@@ -762,5 +764,17 @@ class EnseignantController extends Controller{
             'resultats',
             'message'
         ))->with('idAnnee', $request->idAnnee);
+    }
+
+    public function mesCours(){
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->recupererenseignant();
+
+        // Récupérer ses documents
+        $cours = $enseignant->cours()
+            ->orderByDesc('date_pub')
+            ->get();
+
+        return view('Enseignant.cours', compact('cours'));
     }
 }

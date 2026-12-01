@@ -10,24 +10,17 @@ use Illuminate\Validation\Rule;
 class ProfileController extends Controller
 {
     // Afficher le profil
-    public function profil()
-    {
+    public function profil(){
         $utilisateur = Auth::user();
-
         return view('Profil.profil', compact('utilisateur'));
     }
 
     // Modifier les informations du profil
-    public function update(Request $request)
-    {
+    public function update(Request $request){
         $utilisateur = Auth::user();
-
         $validated = $request->validate([
-
             'nom' => ['required', 'string', 'max:50'],
-
             'prenom' => ['required', 'string', 'max:50'],
-
             'email' => [
                 'required',
                 'email',
@@ -40,7 +33,6 @@ class ProfileController extends Controller
             'current_password' => [
                 'required_with:nouveau_mot_de_passe',
             ],
-
             'nouveau_mot_de_passe' => [
                 'nullable',
                 'string',
@@ -62,7 +54,6 @@ class ProfileController extends Controller
                     ])
                     ->withInput();
             }
-
             $utilisateur->mtpasse = $validated['nouveau_mot_de_passe'];
         }
 

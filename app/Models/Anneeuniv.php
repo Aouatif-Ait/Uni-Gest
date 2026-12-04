@@ -3,12 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Anneeuniv extends Model
-{
+
+class Anneeuniv extends Model{
     protected $table = 'Anneeuniv';
 
     protected $primaryKey = 'IDANNEE';
 
     public $timestamps = false;
+
+    public function cours(): HasMany{
+        return $this->hasMany(
+            Cours::class,
+            'IDANNEE',
+            'IDANNEE'
+        );
+    }
 }

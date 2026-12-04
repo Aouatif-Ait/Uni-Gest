@@ -20,6 +20,7 @@ class Cours extends Model
         'date_pub',
         'IDMODULE',
         'IDENSG',
+        'IDANNEE',
     ];
 
     public function enseignant(): BelongsTo{
@@ -30,5 +31,11 @@ class Cours extends Model
         );
     }
 
-    
+    public function anneeuniv(): BelongsTo{
+        return $this->belongsTo(
+            Anneeuniv::class,
+            'IDANNEE',
+            'IDANNEE'
+        );
+    } 
 }

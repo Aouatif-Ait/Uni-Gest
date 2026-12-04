@@ -670,7 +670,7 @@ class EnseignantController extends Controller{
 
                         return $module;
                     });
-                                        // Identifier l'année d'étude à partir du semestre
+                    // Identifier l'année d'étude à partir du semestre
                     if (preg_match('/^S([0-9]+)$/i', trim($semestre->libelle), $matches)) {
                         $numeroSemestre = (int) $matches[1];
                         $numeroAnnee = (int) ceil($numeroSemestre / 2);
@@ -766,15 +766,203 @@ class EnseignantController extends Controller{
         ))->with('idAnnee', $request->idAnnee);
     }
 
+    public function getModulesCours(int $idFiliere){
+        $enseignant = $this->recupererenseignant();
+        $annee = $this->recupererannee();
+
+        // Vérifier les modules affectés à l'enseignant
+        $modules = DB::table('Affectation')
+            ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
+            ->join('Semestre', 'Module.IDSEMESTRE', '=', 'Semestre.IDSEMESTRE')
+            ->where('Affectation.IDENSG', $enseignant->IDENSG)
+            ->where('Affectation.IDANNEE', $annee->IDANNEE)
+            ->where('Semestre.IDFILIERE', $idFiliere)
+            ->select('Module.IDMODULE', 'Module.intitule')
+            ->distinct()
+            ->orderBy('Module.intitule')
+            ->get();
+
+        return response()->json($modules);
+    }
+    
     public function mesCours(){
         // Récupérer l'enseignant connecté
         $enseignant = $this->recupererenseignant();
 
-        // Récupérer ses documents
-        $cours = $enseignant->cours()
-            ->orderByDesc('date_pub')
-            ->get();
+        // Récupérer l'année universitaire actuelle
+        $annee = $this->recupererannee();
 
-        return view('Enseignant.cours', compact('cours'));
+        // Récupérer les filières de l'enseignant
+        $filieres = $this->recupererFilieres($enseignant, $annee);
+
+        // Récupérer les choix de l'utilisateur
+        $idFiliere = request()->query('idFiliere');
+        $idModule = request()->query('idModule');
+
+        $modules = collect();
+        $cours = collect();
+
+        // Récupérer les modules de la filière sélectionnée
+        if ($idFiliere) {
+
+            $modules = DB::table('Affectation')
+                ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
+                ->join('Semestre', 'Module.IDSEMESTRE', '=', 'Semestre.IDSEMESTRE')
+                ->where('Affectation.IDENSG', $enseignant->IDENSG)
+                ->where('Affectation.IDANNEE', $annee->IDANNEE)
+                ->where('Semestre.IDFILIERE', $idFiliere)
+                ->select('Module.IDMODULE', 'Module.intitule')
+                ->distinct()
+                ->orderBy('Module.intitule')
+                ->get();
+        }
+        // Récupérer les documents du module sélectionné
+        if ($idFiliere && $idModule) {
+
+            $moduleAutorise = $modules->contains(
+                'IDMODULE',
+                $idModule
+            );
+
+            if ($moduleAutorise) {
+                $cours = $enseignant->cours()
+                    ->where('IDMODULE', $idModule)
+                    ->where('IDANNEE', $annee->IDANNEE)
+                    ->orderByDesc('date_pub')
+                    ->get();
+            }
+        }
+
+        return view('Enseignant.cours', compact(
+            'filieres',
+            'modules',
+            'cours',
+            'idFiliere',
+            'idModule'
+        ));
+    }
+
+    public function creerCours(){
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->recupererenseignant();
+
+        // Récupérer les modules affectés à cet enseignant
+        $modules = DB::table('Affectation')
+        ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
+        ->where('Affectation.IDENSG', $enseignant->IDENSG)
+        ->select(
+            'Module.IDMODULE',
+            'Module.intitule' )
+        ->distinct()
+        ->orderBy('Module.intitule')
+        ->get();
+
+    // Récupérer les années universitaires de ses affectations
+    $annees = DB::table('Affectation')
+        ->join('Anneeuniv', 'Affectation.IDANNEE', '=', 'Anneeuniv.IDANNEE')
+        ->where('Affectation.IDENSG', $enseignant->IDENSG)
+        ->select(
+            'Anneeuniv.IDANNEE',
+            'Anneeuniv.libelle' )
+        ->distinct()
+        ->orderByDesc('Anneeuniv.IDANNEE')
+        ->get();
+
+    return view('Enseignant.creerCours', compact('modules', 'annees'));
+    }
+
+    public function enregistrerCours(Request $request){
+
+        $request->validate([
+            'titre' => 'required|string|max:255',
+            'type_cours' => 'required|string|max:100',
+            'fichier' => 'required|file|mimes:pdf,doc,docx,ppt,pptx',
+            'IDMODULE' => 'required|exists:Module,IDMODULE',
+            'IDANNEE' => 'required|exists:Anneeuniv,IDANNEE',
+        ]);
+
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->recupererenseignant();
+
+        // Vérifier que le module appartient à l'enseignant
+        $moduleAutorise = DB::table('Affectation')
+            ->where('IDENSG', $enseignant->IDENSG)
+            ->where('IDMODULE', $request->IDMODULE)
+            ->exists();
+
+        if (!$moduleAutorise) {
+            abort(403, 'Vous ne pouvez pas déposer un cours pour ce module.');
+        }
+
+        // Enregistrer le fichier
+        $chemin = $request->file('fichier')
+            ->store('cours', 'public');
+
+        // Enregistrer les informations dans la base de données
+        Cours::create([
+            'titre' => $request->titre,
+            'type_cours' => $request->type_cours,
+            'chemin_fichier' => $chemin,
+            'date_pub' => now(),
+            'IDMODULE' => $request->IDMODULE,
+            'IDENSG' => $enseignant->IDENSG,
+            'IDANNEE' => $request->IDANNEE,
+        ]);
+
+        return redirect()
+            ->route('Enseignant.cours')
+            ->with('success', 'Le cours a été déposé avec succès.');
+    }
+
+    public function consulterCours(int $idcours){
+        $enseignant = $this->recupererenseignant();
+
+        $cours = Cours::where('IDCOURS', $idcours)
+            ->where('IDENSG', $enseignant->IDENSG)
+            ->firstOrFail();
+
+        if (!Storage::disk('public')->exists($cours->chemin_fichier)) {
+            abort(404, 'Fichier introuvable.');
+        }
+
+        return Storage::disk('public')->response(
+            $cours->chemin_fichier,
+            basename($cours->chemin_fichier),
+            [],
+            'inline'
+        );
+    }
+
+    public function telechargerCours(int $idcours){
+        $enseignant = $this->recupererenseignant();
+
+        $cours = Cours::where('IDCOURS', $idcours)
+            ->where('IDENSG', $enseignant->IDENSG)
+            ->firstOrFail();
+
+        if (!Storage::disk('public')->exists($cours->chemin_fichier)) {
+            abort(404, 'Fichier introuvable.');
+        }
+
+        return Storage::disk('public')->download(
+            $cours->chemin_fichier
+        );
+    }
+    
+    public function supprimerCours(int $idcours){
+        $enseignant = $this->recupererenseignant();
+
+        $cours = Cours::where('IDCOURS', $idcours)
+            ->where('IDENSG', $enseignant->IDENSG)
+            ->firstOrFail();
+
+        // Supprimer le fichier du Storage
+        Storage::disk('public')->delete($cours->chemin_fichier);
+
+        // Supprimer l'enregistrement de la base de données
+        $cours->delete();
+
+        return redirect()->back()
+            ->with('success', 'Document supprimé avec succès.');
     }
 }

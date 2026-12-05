@@ -176,32 +176,33 @@ class EnseignantController extends Controller{
     }
 
     public function mesfilieresmodules(){
-        // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
 
-        //les filières affectées à l'enseignant
-        $filieres = DB::table('Affectation')
-            ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
-            ->join('Anneeuniv', 'Affectation.IDANNEE', '=', 'Anneeuniv.IDANNEE')
-            ->join('Semestre', 'Module.IDSEMESTRE', '=', 'Semestre.IDSEMESTRE')
-            ->join('Filiere', 'Semestre.IDFILIERE', '=', 'Filiere.IDFILIERE')
+    $enseignant = $this->recupererenseignant();
 
-            ->select(
-                'Filiere.nom',
-                'Module.IDMODULE',
-                'Module.intitule',
-                'Semestre.libelle as semestre',
-                'Anneeuniv.IDANNEE',
-                'Anneeuniv.libelle as année_universetaire'
-            )
-            ->where('Affectation.IDENSG', $enseignant->IDENSG)
-            ->orderByDesc('Anneeuniv.IDANNEE')
-            ->orderBy('Filiere.nom')
-            ->get()
-            ->groupBy('Filiere.nom');
+    $filieres = DB::table('Affectation')
+        ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
+        ->join('Anneeuniv', 'Affectation.IDANNEE', '=', 'Anneeuniv.IDANNEE')
+        ->join('Semestre', 'Module.IDSEMESTRE', '=', 'Semestre.IDSEMESTRE')
+        ->join('Filiere', 'Semestre.IDFILIERE', '=', 'Filiere.IDFILIERE')
+        ->where('Affectation.IDENSG', $enseignant->IDENSG)
+        ->select(
+            'Filiere.IDFILIERE',
+            'Filiere.nom',
+            'Module.IDMODULE',
+            'Module.intitule',
+            'Semestre.libelle as semestre',
+            'Anneeuniv.IDANNEE',
+            'Anneeuniv.libelle as année_universetaire'
+        )
+        ->orderBy('Filiere.IDFILIERE')
+        ->get()
+        ->groupBy('IDFILIERE')
+        ->map(function ($groupe) {
+            return $groupe->values();
+        });
 
-        return view('Enseignant.Filieresmodules', compact('filieres'));
-    }
+    return view('Enseignant.Filieresmodules', compact('filieres'));
+}
     
     public function mesetudiantsModule(int $id, int $annee){
         // Récupérer l'enseignant connecté

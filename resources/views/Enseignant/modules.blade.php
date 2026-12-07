@@ -86,5 +86,4 @@
 
 </div>
 
-@include('layouts.bas')
 

@@ -20,4 +20,12 @@ class Anneeuniv extends Model{
             'IDANNEE'
         );
     }
+
+    public function sujetsPfe(): HasMany{
+        return $this->hasMany(
+            Sujetpfe::class,
+            'IDANNEE',
+            'IDANNEE'
+        );
+    }
 }

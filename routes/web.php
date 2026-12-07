@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EnseignantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\EtudiantController;
+use App\Http\Controllers\SujetPfeController;
 
 // Inscription libre Enseignant
 Route::get('/register/enseignant', [
@@ -194,6 +195,29 @@ Route::middleware(['auth', 'role:Enseignant'])
         [EnseignantController::class, 
         'telechargerCours']
     )->name('Enseignant.cours.telecharger');
+
+    // Gestion des sujets PFE
+    Route::prefix('pfe')->name('Enseignant.PFE.')->group(function () {
+
+        Route::get('/sujets', [SujetPfeController::class, 'index'])
+            ->name('sujets');
+
+        Route::get('/sujets/create', [SujetPfeController::class, 'create'])
+            ->name('sujets.create');
+
+        Route::post('/sujets', [SujetPfeController::class, 'store'])
+            ->name('sujets.store');
+
+        Route::get('/sujets/{id}/edit', [SujetPfeController::class, 'formeModifierSujet'])
+            ->name('sujets.edit');
+
+        Route::put('/sujets/{id}', [SujetPfeController::class, 'modifierSujet'])
+            ->name('sujets.update');
+
+        Route::delete('/sujets/{id}', [SujetPfeController::class, 'supprimerSujet'])
+            ->name('sujets.destroy');
+
+    });
 
 });
 

@@ -44,4 +44,12 @@ class Etudiant extends Model{
             'IDETUD'
         );
     }
+
+    public function candidature(): HasMany{
+        return $this->hasMany(
+            Candidature::class,
+            'IDETUD',
+            'IDETUD'
+        );
+    }
 }

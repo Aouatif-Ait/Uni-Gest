@@ -259,13 +259,6 @@
         </div>
     </section>
 </main>
+<br>
 
-<footer class="v-footer">
-    <div class="v-wrap">
-        <span>© {{ date('Y') }} UniGest — Plateforme Intégrée de Gestion Universitaire</span>
-        <span>Laravel · MySQL</span>
-    </div>
-</footer>
-
-</body>
-</html>
+@include('layouts.bas')

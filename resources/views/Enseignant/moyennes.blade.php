@@ -231,4 +231,3 @@
     @endforeach
 @endif
 
-@include('layouts.bas')

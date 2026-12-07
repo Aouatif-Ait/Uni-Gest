@@ -46,7 +46,7 @@ class Enseignant extends Model{
 
     public function ensgcycle(): HasMany{
         return $this->hasMany(
-            Pfe::class,
+            Ensgcycle::class,
             'IDENSG',
             'IDENSG'
         );
@@ -55,8 +55,16 @@ class Enseignant extends Model{
     public function note(): HasMany{
         return $this->hasMany(
             Note::class,
-            'IDNOTE',
-            'IDNOTE'
+            'IDENSG',
+            'IDENSG'
+        );
+    }
+
+    public function sujet(): HasMany{
+        return $this->hasMany(
+            Sujetpfe::class,
+            'IDENSG',
+            'IDENSG'
         );
     }
 }

@@ -39,12 +39,17 @@ class SujetPfeController extends Controller{
     public function index(){
         $enseignant = $this->recupererEnseignant();
 
-        $sujets = Sujetpfe::where('IDENSG', $enseignant->IDENSG)
-            ->with('pfes')
+        $aujourdhui = now()->toDateString();
+
+        $sujets = Sujetpfe::whereHas('anneeuniv', function ($query) use ($aujourdhui) {
+                $query->whereDate('date_debut', '<=', $aujourdhui)
+                    ->whereDate('date_fin', '>=', $aujourdhui);
+            })
+            ->with(['pfes', 'enseignant.utilisateur'])
             ->orderByDesc('IDSUJET')
             ->get();
 
-        return view('Enseignant.PFE.index', compact('sujets'));
+        return view('Enseignant.PFE.index', compact('sujets', 'enseignant'));
     }
 
     // Formulaire d'ajout d'un sujet.
@@ -93,17 +98,6 @@ class SujetPfeController extends Controller{
         return redirect()
             ->route('Enseignant.PFE.sujets')
             ->with('success', 'Sujet PFE ajouté avec succès.');
-    }
-
-    //Afficher les détails d'un sujet.
-    public function afficherSujet(int $id){
-        $enseignant = $this->recupererEnseignant();
-
-        $sujet = Sujetpfe::where('IDENSG', $enseignant->IDENSG)
-            ->with('pfes')
-            ->findOrFail($id);
-
-        return view('Enseignant.PFE.show', compact('sujet'));
     }
 
     //Formulaire de modification.

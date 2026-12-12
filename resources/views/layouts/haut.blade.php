@@ -107,8 +107,8 @@
         'Enseignant' => [
             'Tableau de bord',
             'Étudiants',
+            'Enseignants',
             'Filières',
-            'Modules & cours',
             'Examens',
             'Notes',
             'PFE',
@@ -118,6 +118,8 @@
 
         'Etudiant' => [
             'Tableau de bord',
+            'Étudiants',
+            'Enseignants',
             'Filières',
             'Modules & cours',
             'Examens',

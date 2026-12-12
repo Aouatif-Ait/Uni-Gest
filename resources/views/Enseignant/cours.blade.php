@@ -10,7 +10,7 @@
         </div>
         <br>
         <a href="{{ route('Enseignant.cours.create') }}"
-           class="btn btn-primary">
+           class="btn-cours btn-consulter">
             + Déposer un document
         </a>
     </div>
@@ -62,7 +62,7 @@
                 </select>
                 <br>
                 <br>
-                <button type="submit" class="btn btn-primary mt-3">
+                <button type="submit" class="btn-cours btn-consulter">
                     Afficher
                 </button>
             </form>

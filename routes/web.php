@@ -7,6 +7,10 @@ use App\Http\Controllers\EnseignantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\EtudiantController;
 use App\Http\Controllers\SujetPfeController;
+use App\Http\Controllers\ListeEtudiantsController;
+use App\Http\Controllers\ListeEnseignantsController;
+use App\Http\Controllers\ListeFilieresController;
+
 
 // Inscription libre Enseignant
 Route::get('/register/enseignant', [
@@ -75,6 +79,18 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/profil', [ProfileController::class, 'update'])
         ->name('profil.update');
+    
+    //Liste de tout les etudiants 
+    Route::get('etudiants', [ListeEtudiantsController::class, 'listerEtudiants'])
+            ->name('Etudiant.liste');
+
+    //Liste de tout les enseignants 
+    Route::get('enseignants', [ListeEnseignantsController::class, 'listerEnseignants'])
+            ->name('Enseignant.liste');
+
+    //Liste de tout les filieres 
+    Route::get('filieres', [ListeFilieresController::class, 'listerFilieres'])
+            ->name('Filiere.liste');
 
 });
 
@@ -199,14 +215,14 @@ Route::middleware(['auth', 'role:Enseignant'])
     // Gestion des sujets PFE
     Route::prefix('pfe')->name('Enseignant.PFE.')->group(function () {
 
-        Route::get('/sujets', [SujetPfeController::class, 'index'])
-            ->name('sujets');
-
         Route::get('/sujets/create', [SujetPfeController::class, 'create'])
             ->name('sujets.create');
 
         Route::post('/sujets', [SujetPfeController::class, 'store'])
             ->name('sujets.store');
+
+        Route::get('/sujets', [SujetPfeController::class, 'index'])
+            ->name('sujets');
 
         Route::get('/sujets/{id}/edit', [SujetPfeController::class, 'formeModifierSujet'])
             ->name('sujets.edit');
@@ -244,3 +260,13 @@ Route::get('/logout', function (Request $request) {
     return redirect('/');
 
 });*/
+Route::get('/test-filieres', function () {
+    $controller = app(\App\Http\Controllers\ListeFilieresController::class);
+
+    return response()->json([
+        'controller' => get_class($controller),
+        'file' => (new ReflectionClass($controller))->getFileName(),
+        'method_exists' => method_exists($controller, 'listerFilieres'),
+        'methods' => get_class_methods($controller),
+    ]);
+});

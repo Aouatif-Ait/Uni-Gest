@@ -13,7 +13,7 @@
         <h5 class="mb-0">Liste des sujets PFE</h5>
         <br>
         <a href="{{ route('Enseignant.PFE.sujets.create') }}"
-           class="btn btn-primary">
+           class="btn-cours btn-consulter">
             <i class="bi bi-plus-circle"></i>
             + Ajouter un sujet
         </a>
@@ -53,7 +53,7 @@
                             <th>#</th>
                             <th>Titre</th>
                             <th>Description</th>
-                            <th>Année universitaire</th>
+                            <th>Enseignant proposant</th>
                             <th>Statut</th>
                             <th class="text-center">Actions</th>
                         </tr>
@@ -73,50 +73,42 @@
                                 </td>
 
                                 <td>
-                                    {{ $sujet->anneeuniv->libelle ?? '—' }}
+                                    {{ $sujet->enseignant->utilisateur->nom ?? '—' }}
+                                    {{ $sujet->enseignant->utilisateur->prenom ?? '' }}
                                 </td>
 
                                 <td>
                                     @if($sujet->statut === 'propose')
-                                        <span class="badge bg-primary">
-                                            Proposé
-                                        </span>
+                                        <span class="badge bg-primary">Proposé</span>
                                     @else
-                                        <span class="badge bg-success">
-                                            Affecté
-                                        </span>
+                                        <span class="badge bg-success">Affecté</span>
                                     @endif
                                 </td>
                                 <td class="text-center">
                                     <div class="d-flex justify-content-center align-items-center gap-2">
+                                        @if($sujet->IDENSG == $enseignant->IDENSG)
 
-                                        {{-- Modifier --}}
-                                        <a href="{{ route('Enseignant.PFE.sujets.edit', $sujet->IDSUJET) }}"
-                                        class="btn btn-sm btn-primary"
-                                        title="Modifier">
-                                            <i class="bi bi-pencil-square"></i>
-                                            Modifier
-                                        </a>
+                                            {{-- Modifier --}}
+                                            <a href="{{ route('Enseignant.PFE.sujets.edit', $sujet->IDSUJET) }}"
+                                            class="btn-cours btn-telecharger" >
+                                                Modifier
+                                            </a>
 
-                                        {{-- Supprimer --}}
-                                        @if(!$sujet->pfes()->exists())
-                                            <form action="{{ route('Enseignant.PFE.sujets.destroy', $sujet->IDSUJET) }}"
-                                                method="POST"
-                                                class="d-inline"
-                                                onsubmit="return confirm('Voulez-vous vraiment supprimer ce sujet ?')">
+                                            {{-- Supprimer --}}
+                                            @if(!$sujet->pfes()->exists())
+                                                <form action="{{ route('Enseignant.PFE.sujets.destroy', $sujet->IDSUJET) }}"
+                                                class="btn-cours btn-supprimer"
+                                                    method="POST"
+                                                    onsubmit="return confirm('Voulez-vous vraiment supprimer ce sujet ?')">
+                                                    @csrf
+                                                    @method('DELETE')
 
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit"
-                                                        class="btn btn-sm btn-danger"
-                                                        title="Supprimer">
-                                                    <i class="bi bi-trash"></i>
-                                                    Supprimer
-                                                </button>
-                                            </form>
+                                                    <button type="submit" class="btn btn-sm btn-danger">
+                                                        Supprimer
+                                                    </button>
+                                                </form>
+                                            @endif
                                         @endif
-
                                     </div>
                                 </td>
                             </tr>

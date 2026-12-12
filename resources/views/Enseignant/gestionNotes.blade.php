@@ -62,7 +62,8 @@
             </select>
         </div>
         <br>
-        <button type="submit" id="btnAfficher">
+        <button type="submit" id="btnAfficher"
+                class="btn-cours btn-consulter">
             Afficher les étudiants
         </button>
        
@@ -100,7 +101,8 @@
                 </tbody>
             </table>
             <br>
-            <button type="button" id="btnEnregistrerNotes" disabled>
+            <button type="button" id="btnEnregistrerNotes" disabled
+                    class="btn-cours btn-consulter">
                 Enregistrer les notes
             </button>
         </div>

@@ -52,4 +52,12 @@ class Etudiant extends Model{
             'IDETUD'
         );
     }
+
+    public function lire(): HasMany{
+        return $this->hasMany(
+            Lire::class,
+            'IDETUD',
+            'IDETUD'
+        );
+    }
 }

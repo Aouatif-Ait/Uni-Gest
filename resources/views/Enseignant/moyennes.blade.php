@@ -37,7 +37,7 @@
             >
         </div>
         <br>
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn-cours btn-consulter">
             Rechercher
         </button>
         <br>

@@ -10,6 +10,7 @@ use App\Http\Controllers\SujetPfeController;
 use App\Http\Controllers\ListeEtudiantsController;
 use App\Http\Controllers\ListeEnseignantsController;
 use App\Http\Controllers\ListeFilieresController;
+use App\Http\Controllers\AnnonceController;
 
 
 // Inscription libre Enseignant
@@ -101,7 +102,36 @@ Route::middleware(['auth', 'role:Administrateur'])
         Route::get('/', function () {
             return view('Administrateur.administrateur');
         })->name('admin');
+
+    // Gestion des annonces
+    Route::prefix('annonces')->name('annonces.')->group(function () {
+
+        // Afficher les annonces
+        Route::get('/', [AnnonceController::class, 'listerAnnonces'])
+            ->name('index');
+
+        // Formulaire d'ajout
+        Route::get('/create', [AnnonceController::class, 'creerAnnonce'])
+            ->name('create');
+
+        // Enregistrer une annonce
+        Route::post('/', [AnnonceController::class, 'enregistrerAnnonce'])
+            ->name('store');
+
+        // Formulaire de modification
+        Route::get('/{id}/edit', [AnnonceController::class, 'formeModifierAnnonce'])
+            ->name('edit');
+
+        // Modifier une annonce
+        Route::put('/{id}', [AnnonceController::class, 'modifierAnnonce'])
+            ->name('update');
+
+        // Supprimer une annonce
+        Route::delete('/{id}', [AnnonceController::class, 'supprimerAnnonce'])
+            ->name('destroy');
+
     });
+});
 
 // Espace Enseignant
 Route::middleware(['auth', 'role:Enseignant'])
@@ -232,7 +262,6 @@ Route::middleware(['auth', 'role:Enseignant'])
 
         Route::delete('/sujets/{id}', [SujetPfeController::class, 'supprimerSujet'])
             ->name('sujets.destroy');
-
     });
 
 });
@@ -242,11 +271,15 @@ Route::middleware(['auth', 'role:Etudiant'])
     ->prefix('etudiant')
     ->group(function () {
 
-        Route::get('/', function () {
-            return view('Etudiant.etudiant');
-        })->name('etudiant');
+    Route::get('/', function () {
+        return view('Etudiant.etudiant');
+    })->name('etudiant');
 
-    });
+    // Consulter les annonces
+    Route::get('/annonces', [ AnnonceController::class, 'afficherAnnonces' ])
+        ->name('Annonces.index');
+
+});
 
 /*use Illuminate\Http\Request;
 

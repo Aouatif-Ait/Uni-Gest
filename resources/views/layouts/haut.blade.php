@@ -112,8 +112,6 @@
             'Examens',
             'Notes',
             'PFE',
-            'Annonces',
-            'Réclamations',
         ],
 
         'Etudiant' => [

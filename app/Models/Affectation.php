@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 
 class Affectation extends Model{
+    
     protected $table = 'Affectation';
     // Clé primaire composée : IDENSG, IDMODULE, IDANNEE
     // Ce modèle est utilisé ici pour consulter les relations

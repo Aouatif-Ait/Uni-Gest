@@ -49,7 +49,7 @@ class SujetPfeController extends Controller{
             ->orderByDesc('IDSUJET')
             ->get();
 
-        return view('Enseignant.PFE.index', compact('sujets', 'enseignant'));
+        return view('PFE.index', compact('sujets', 'enseignant'));
     }
 
     // Formulaire d'ajout d'un sujet.
@@ -64,7 +64,7 @@ class SujetPfeController extends Controller{
                 ->with('erreur', 'Aucune année universitaire active n\'est disponible.');
         }
 
-        return view('Enseignant.PFE.create', compact('annee'));
+        return view('PFE.create', compact('annee'));
     }
 
     //Enregistrer un nouveau sujet.
@@ -96,7 +96,7 @@ class SujetPfeController extends Controller{
         $sujet->save();
 
         return redirect()
-            ->route('Enseignant.PFE.sujets')
+            ->route('PFE.sujets')
             ->with('success', 'Sujet PFE ajouté avec succès.');
     }
 
@@ -107,7 +107,7 @@ class SujetPfeController extends Controller{
         $sujet = Sujetpfe::where('IDENSG', $enseignant->IDENSG)
             ->findOrFail($id);
 
-        return view('Enseignant.PFE.modifier', compact('sujet'));
+        return view('PFE.modifier', compact('sujet'));
     }
 
     // Mettre à jour un sujet.
@@ -128,7 +128,7 @@ class SujetPfeController extends Controller{
         $sujet->save();
 
         return redirect()
-            ->route('Enseignant.PFE.sujets')
+            ->route('PFE.sujets')
             ->with('success', 'Sujet PFE modifié avec succès.');
     }
 
@@ -151,7 +151,7 @@ class SujetPfeController extends Controller{
         $sujet->delete();
 
         return redirect()
-            ->route('Enseignant.PFE.sujets')
+            ->route('PFE.sujets')
             ->with('success', 'Sujet PFE supprimé avec succès.');
     }
 }

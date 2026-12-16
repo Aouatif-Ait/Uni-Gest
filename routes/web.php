@@ -131,6 +131,9 @@ Route::middleware(['auth', 'role:Administrateur'])
             ->name('destroy');
 
     });
+    // Gestion des filières 
+    Route::resource('filieres', \App\Http\Controllers\FiliereController::class)
+    ->except(['show', 'index']);
 });
 
 // Espace Enseignant
@@ -281,18 +284,7 @@ Route::middleware(['auth', 'role:Etudiant'])
 
 });
 
-/*use Illuminate\Http\Request;
 
-Route::get('/logout', function (Request $request) {
-
-    Auth::logout();
-
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-
-    return redirect('/');
-
-});*/
 Route::get('/test-filieres', function () {
     $controller = app(\App\Http\Controllers\ListeFilieresController::class);
 

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Services\EnseignantService;
+use App\Services\AnneeUniversitaireService;
 use App\Models\Etudiant;
 use App\Models\Utilisateur;
 use App\Models\Enseignant;
@@ -12,6 +14,16 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\Cours;
 
 class EnseignantController extends Controller{
+
+    protected $enseignantService;
+    protected $anneeService;
+
+    public function __construct( EnseignantService $enseignantService, AnneeUniversitaireService $anneeService ) {
+
+        $this->enseignantService = $enseignantService;
+        $this->anneeService = $anneeService;
+        
+    }
 
     public function create(){
         // Afficher le formulaire d'inscription Enseignant
@@ -65,22 +77,10 @@ class EnseignantController extends Controller{
         return redirect()->route('enseignant');
     }
 
-    // Récupérer l'enseignant connecté
-    public function recupererenseignant(){
-        // Utilisateur connecté
-        $utilisateur = auth()->user();
-
-        // Profil enseignant
-        $enseignant = $utilisateur->enseignant;
-
-        abort_if( !$enseignant, 403, 'Profil enseignant introuvable.' );
-
-        return $enseignant;
-    }
-
     public function index(){
-        // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
+
+        /// Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         // Cours de l'enseignant
         $cours = $enseignant->cours()
@@ -149,9 +149,10 @@ class EnseignantController extends Controller{
         );   
     }
 
-    public function mesModules(){    
+    public function mesModules(){  
+
         // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         // Les modules affectés à l'enseignant
         $modules = DB::table('Affectation')
@@ -177,36 +178,38 @@ class EnseignantController extends Controller{
 
     public function mesfilieresmodules(){
 
-    $enseignant = $this->recupererenseignant();
-
-    $filieres = DB::table('Affectation')
-        ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
-        ->join('Anneeuniv', 'Affectation.IDANNEE', '=', 'Anneeuniv.IDANNEE')
-        ->join('Semestre', 'Module.IDSEMESTRE', '=', 'Semestre.IDSEMESTRE')
-        ->join('Filiere', 'Semestre.IDFILIERE', '=', 'Filiere.IDFILIERE')
-        ->where('Affectation.IDENSG', $enseignant->IDENSG)
-        ->select(
-            'Filiere.IDFILIERE',
-            'Filiere.nom',
-            'Module.IDMODULE',
-            'Module.intitule',
-            'Semestre.libelle as semestre',
-            'Anneeuniv.IDANNEE',
-            'Anneeuniv.libelle as année_universetaire'
-        )
-        ->orderBy('Filiere.IDFILIERE')
-        ->get()
-        ->groupBy('IDFILIERE')
-        ->map(function ($groupe) {
-            return $groupe->values();
-        });
-
-    return view('Enseignant.Filieresmodules', compact('filieres'));
-}
-    
-    public function mesetudiantsModule(int $id, int $annee){
         // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
+        $enseignant = $this->enseignantService->recupererenseignant();
+
+        $filieres = DB::table('Affectation')
+            ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
+            ->join('Anneeuniv', 'Affectation.IDANNEE', '=', 'Anneeuniv.IDANNEE')
+            ->join('Semestre', 'Module.IDSEMESTRE', '=', 'Semestre.IDSEMESTRE')
+            ->join('Filiere', 'Semestre.IDFILIERE', '=', 'Filiere.IDFILIERE')
+            ->where('Affectation.IDENSG', $enseignant->IDENSG)
+            ->select(
+                'Filiere.IDFILIERE',
+                'Filiere.nom',
+                'Module.IDMODULE',
+                'Module.intitule',
+                'Semestre.libelle as semestre',
+                'Anneeuniv.IDANNEE',
+                'Anneeuniv.libelle as année_universetaire'
+            )
+            ->orderBy('Filiere.IDFILIERE')
+            ->get()
+            ->groupBy('IDFILIERE')
+            ->map(function ($groupe) {
+                return $groupe->values();
+            });
+
+        return view('Enseignant.Filieresmodules', compact('filieres'));
+    }
+        
+    public function mesetudiantsModule(int $id, int $annee){
+
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         // Récupérer les étudiants du module
         // pour une année universitaire précise
@@ -239,20 +242,8 @@ class EnseignantController extends Controller{
         return view('Enseignant.Modulesetudiants', compact('modules'));
     }
 
-    private function recupererannee(){
-        //récupirer l'annèe universitaire actuelle
-        $annee = DB::table('Anneeuniv')
-            ->whereDate('date_debut', '<=', now())
-            ->whereDate('date_fin', '>=', now())
-            ->first();
-
-        // Vérifier l'existence de l'année
-        abort_if(!$annee, 404, 'Aucune année universitaire active.');
-
-        return $annee;
-    }
-
     private function recupererFilieres($enseignant, $annee){
+
         //récuperer les filères
         return DB::table('Affectation')
             ->join('Module', 'Affectation.IDMODULE', '=', 'Module.IDMODULE')
@@ -266,12 +257,14 @@ class EnseignantController extends Controller{
             ->orderBy('Filiere.nom')
             ->get();
     }
+
     public function getFilieres(){
+
         // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
-        
+        $enseignant = $this->enseignantService->recupererenseignant();
+
         //récupirer l'annèe universitaire actuelle
-        $annee = $this->recupererannee();
+        $annee = $this->anneeService->recupererannee();
 
         //récuperer les filères
         $filieres = $this->recupererFilieres($enseignant, $annee);
@@ -280,11 +273,12 @@ class EnseignantController extends Controller{
     }
     
     public function getSemestres(int $idFiliere){
+
         // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         //récupirer l'annèe universitaire actuelle
-        $annee = $this->recupererannee();
+        $annee = $this->anneeService->recupererannee();
 
         //Récupérer les semestres
         $semestres = DB::table('Affectation')
@@ -302,11 +296,12 @@ class EnseignantController extends Controller{
     }
 
     public function getModules(int $idSemestre){
+
         // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         //récupirer l'annèe universitaire actuelle
-        $annee = $this->recupererannee();
+        $annee = $this->anneeService->recupererannee();
 
         // Récupérer les modules du semestre choisi
         $modules = DB::table('Affectation')
@@ -326,8 +321,9 @@ class EnseignantController extends Controller{
     }
 
     public function afficherEtudiants(Request $request){
-        // 1. Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
+
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         // 2. Valider les sélections
         $request->validate([
@@ -337,8 +333,8 @@ class EnseignantController extends Controller{
             'typeSession' => 'required|in:Normale,Rattrapage',
         ]);
 
-        //3. Récupirer l'annèe universitaire actuelle
-        $annee = $this->recupererannee();
+        //3. Récuperer l'annèe universitaire actuelle
+        $annee = $this->anneeService->recupererannee();
 
         // 4. Vérifier que le module appartient à l'enseignant et récupérer son examen
         $examen = DB::table('Affectation as A')
@@ -398,8 +394,9 @@ class EnseignantController extends Controller{
     }
 
     public function enregistrerNotes(Request $request){
+
         // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         //validation des données
         $validated = $request->validate([
@@ -413,7 +410,7 @@ class EnseignantController extends Controller{
         ]);
 
         //récuperer l'annèe universitaire actuelle
-        $annee = $this->recupererannee();
+        $annee = $this->anneeService->recupererannee();
 
         //vérifier que l'examen appartient au module et que l'enseignant est affecté à ce module
         $examen = DB::table('Affectation as A')
@@ -508,6 +505,7 @@ class EnseignantController extends Controller{
     }
 
     public function moyennes(){
+
         //recuperer les années universetaire
         $annees = DB::table('Anneeuniv')
         ->orderByDesc('date_debut')
@@ -521,6 +519,7 @@ class EnseignantController extends Controller{
     }
  
     private function calculerMoyenneSemestre($modules){
+
         $toutesNotesSaisies = $modules->isNotEmpty()
             && $modules->every(fn($module) => $module->note_retenue !== null);
 
@@ -529,6 +528,7 @@ class EnseignantController extends Controller{
             : null;
     }
     public function rechercherMoyennes(Request $request){
+
         $request->validate([
             'cne' => 'required|string',
             'idAnnee' => 'required|integer|exists:Anneeuniv,IDANNEE',
@@ -768,8 +768,12 @@ class EnseignantController extends Controller{
     }
 
     public function getModulesCours(int $idFiliere){
-        $enseignant = $this->recupererenseignant();
-        $annee = $this->recupererannee();
+
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
+
+        //récuperer l'annèe universitaire actuelle
+        $annee = $this->anneeService->recupererannee();
 
         // Vérifier les modules affectés à l'enseignant
         $modules = DB::table('Affectation')
@@ -787,11 +791,12 @@ class EnseignantController extends Controller{
     }
     
     public function mesCours(){
-        // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
 
-        // Récupérer l'année universitaire actuelle
-        $annee = $this->recupererannee();
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
+
+        //récuperer l'annèe universitaire actuelle
+        $annee = $this->anneeService->recupererannee();
 
         // Récupérer les filières de l'enseignant
         $filieres = $this->recupererFilieres($enseignant, $annee);
@@ -844,8 +849,9 @@ class EnseignantController extends Controller{
     }
 
     public function creerCours(){
+
         // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         // Récupérer les modules affectés à cet enseignant
         $modules = DB::table('Affectation')
@@ -883,7 +889,7 @@ class EnseignantController extends Controller{
         ]);
 
         // Récupérer l'enseignant connecté
-        $enseignant = $this->recupererenseignant();
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         // Vérifier que le module appartient à l'enseignant
         $moduleAutorise = DB::table('Affectation')
@@ -916,7 +922,9 @@ class EnseignantController extends Controller{
     }
 
     public function consulterCours(int $idcours){
-        $enseignant = $this->recupererenseignant();
+
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         $cours = Cours::where('IDCOURS', $idcours)
             ->where('IDENSG', $enseignant->IDENSG)
@@ -935,7 +943,9 @@ class EnseignantController extends Controller{
     }
 
     public function telechargerCours(int $idcours){
-        $enseignant = $this->recupererenseignant();
+
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         $cours = Cours::where('IDCOURS', $idcours)
             ->where('IDENSG', $enseignant->IDENSG)
@@ -951,7 +961,9 @@ class EnseignantController extends Controller{
     }
     
     public function supprimerCours(int $idcours){
-        $enseignant = $this->recupererenseignant();
+
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         $cours = Cours::where('IDCOURS', $idcours)
             ->where('IDENSG', $enseignant->IDENSG)

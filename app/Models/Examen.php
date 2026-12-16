@@ -10,7 +10,7 @@ class Examen extends Model
 {
     protected $table = 'Examen';
     
-    protected $primary_key = 'IDEXAMEN';
+    protected $primaryKey = 'IDEXAMEN';
 
     public $timestamps = false;
 
@@ -23,10 +23,18 @@ class Examen extends Model
     }
 
     public function module(): BelongsTo{
-        return $this -> belongsTo(
-            Module :: class,
-            'IDEXAMEN',
-            'IDEXAMEN'
+        return $this->belongsTo(
+            Module::class,
+            'IDMODULE',
+            'IDMODULE'
+        );
+    }
+
+    public function sessionexamen(): BelongsTo{
+        return $this->belongsTo(
+            Sessionexamen::class,
+            'IDSX',
+            'IDSX'
         );
     }
 }

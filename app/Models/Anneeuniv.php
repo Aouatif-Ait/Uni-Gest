@@ -28,4 +28,12 @@ class Anneeuniv extends Model{
             'IDANNEE'
         );
     }
+
+    public function sessionexamen(): HasMany{
+        return $this->hasMany(
+            Sessionexamen::class,
+            'IDSX',
+            'IDSX'
+        );
+    }
 }

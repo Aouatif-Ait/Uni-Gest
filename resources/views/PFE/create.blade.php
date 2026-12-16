@@ -1,4 +1,3 @@
-
 @include('layouts.haut', [
     'titre' => 'UniGest — Ajouter un sujet PFE'
 ])

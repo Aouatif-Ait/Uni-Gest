@@ -3,41 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Models\Sujetpfe;
-use App\Models\Enseignant;
-use App\Models\Anneeuniv;
+use App\Services\EnseignantService;
+use App\Services\AnneeUniversitaireService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class SujetPfeController extends Controller{
     
-    // Récupérer l'enseignant connecté
-    public function recupererenseignant(){
-        // Utilisateur connecté
-        $utilisateur = auth()->user();
+    protected $enseignantService;
+    protected $anneeService;
 
-        // Profil enseignant
-        $enseignant = $utilisateur->enseignant;
+    public function __construct( EnseignantService $enseignantService, AnneeUniversitaireService $anneeService ) {
 
-        abort_if( !$enseignant, 403, 'Profil enseignant introuvable.' );
-
-        return $enseignant;
-    }
-
-    private function recupererannee(){
-        //récupirer l'annèe universitaire actuelle
-        $annee = DB::table('Anneeuniv')
-            ->whereDate('date_debut', '<=', now())
-            ->whereDate('date_fin', '>=', now())
-            ->first();
-
-        // Vérifier l'existence de l'année
-        abort_if(!$annee, 404, 'Aucune année universitaire active.');
-
-        return $annee;
+        $this->enseignantService = $enseignantService;
+        $this->anneeService = $anneeService;
+        
     }
 
     public function index(){
-        $enseignant = $this->recupererEnseignant();
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         $aujourdhui = now()->toDateString();
 
@@ -54,9 +38,10 @@ class SujetPfeController extends Controller{
 
     // Formulaire d'ajout d'un sujet.
     public function create(){
-        $this->recupererEnseignant();
+        // Récupérer l'enseignant connecté
+        $this->enseignantService->recupererenseignant();
 
-        $annee = $this->recupererAnnee();
+        $annee = $this->anneeService->recupererannee();
 
         if (!$annee) {
             return redirect()
@@ -69,14 +54,16 @@ class SujetPfeController extends Controller{
 
     //Enregistrer un nouveau sujet.
     public function store(Request $request){
-        $enseignant = $this->recupererEnseignant();
+
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         $request->validate([
             'titre' => 'required|string|max:255',
             'description_spfe' => 'nullable|string',
         ]);
 
-        $annee = $this->recupererAnnee();
+        $annee = $this->anneeService->recupererannee();
 
         if (!$annee) {
             return back()->withInput()->with(
@@ -96,13 +83,15 @@ class SujetPfeController extends Controller{
         $sujet->save();
 
         return redirect()
-            ->route('PFE.sujets')
+            ->route('Enseignant.PFE.sujets')
             ->with('success', 'Sujet PFE ajouté avec succès.');
     }
 
     //Formulaire de modification.
     public function formeModifierSujet(int $id){
-        $enseignant = $this->recupererEnseignant();
+
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         $sujet = Sujetpfe::where('IDENSG', $enseignant->IDENSG)
             ->findOrFail($id);
@@ -112,7 +101,9 @@ class SujetPfeController extends Controller{
 
     // Mettre à jour un sujet.
     public function modifierSujet(Request $request, int $id){
-        $enseignant = $this->recupererEnseignant();
+
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         $request->validate([
             'titre' => 'required|string|max:255',
@@ -128,14 +119,15 @@ class SujetPfeController extends Controller{
         $sujet->save();
 
         return redirect()
-            ->route('PFE.sujets')
+            ->route('Enseignant.PFE.sujets')
             ->with('success', 'Sujet PFE modifié avec succès.');
     }
 
     // Supprimer un sujet non affecté.
-    public function supprimerSujet(int $id)
-    {
-        $enseignant = $this->recupererEnseignant();
+    public function supprimerSujet(int $id){
+        
+        // Récupérer l'enseignant connecté
+        $enseignant = $this->enseignantService->recupererenseignant();
 
         $sujet = Sujetpfe::where('IDENSG', $enseignant->IDENSG)
             ->findOrFail($id);
@@ -151,7 +143,7 @@ class SujetPfeController extends Controller{
         $sujet->delete();
 
         return redirect()
-            ->route('PFE.sujets')
+            ->route('Enseignant.PFE.sujets')
             ->with('success', 'Sujet PFE supprimé avec succès.');
     }
 }

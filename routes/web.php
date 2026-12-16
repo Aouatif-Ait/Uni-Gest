@@ -11,6 +11,7 @@ use App\Http\Controllers\ListeEtudiantsController;
 use App\Http\Controllers\ListeEnseignantsController;
 use App\Http\Controllers\ListeFilieresController;
 use App\Http\Controllers\AnnonceController;
+use App\Http\Controllers\ExamenController;
 
 
 // Inscription libre Enseignant
@@ -92,6 +93,10 @@ Route::middleware('auth')->group(function () {
     //Liste de tout les filieres 
     Route::get('filieres', [ListeFilieresController::class, 'listerFilieres'])
             ->name('Filiere.liste');
+    
+    // Consultation des examens
+    Route::get('/examens', [ExamenController::class, 'listerExamens'])
+        ->name('Examens.liste');
 
 });
 
@@ -266,6 +271,8 @@ Route::middleware(['auth', 'role:Enseignant'])
         Route::delete('/sujets/{id}', [SujetPfeController::class, 'supprimerSujet'])
             ->name('sujets.destroy');
     });
+
+    
 
 });
 

@@ -39,7 +39,13 @@
 
         'Examens' => [
             'Examens',
-            '/examens',
+            match ($role) {
+                'Enseignant' => '/examens',
+                'Administrateur' => '/admin/index',
+                'Etudiant' => 'examens',
+                default => '/examens',
+            },
+            
             'M8 2h8 M9 2v4h6V2 M5 6h14v16H5z M9 12h6 M9 16h6'
         ],
 

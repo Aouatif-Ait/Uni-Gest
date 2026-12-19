@@ -22,7 +22,7 @@
         </div>
     @endif
 
-    <form action="{{ route('Enseignant.cours.store') }}"
+    <form action="{{ route('Cours.cours.store') }}"
           method="POST"
           enctype="multipart/form-data">
 
@@ -90,7 +90,7 @@
             Déposer le document
         </button>
         <br>
-        <a href="{{ route('Enseignant.cours') }}"
+        <a href="{{ route('Cours.cours') }}"
            class="btn btn-secondary">
             Annuler
         </a>

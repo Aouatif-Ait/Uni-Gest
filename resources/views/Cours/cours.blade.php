@@ -9,7 +9,7 @@
             <p class="text-muted">Gestion de vos documents pédagogiques</p>
         </div>
         <br>
-        <a href="{{ route('Enseignant.cours.create') }}"
+        <a href="{{ route('Cours.cours.create') }}"
            class="btn-cours btn-consulter">
             + Déposer un document
         </a>
@@ -24,7 +24,7 @@
             </label>
             <select id="idFiliere"
                     class="form-select"
-                    data-url="{{ route('Enseignant.cours.modules', ['idFiliere' => '__ID__']) }}">
+                    data-url="{{ route('Cours.cours.modules', ['idFiliere' => '__ID__']) }}">
                 <option value="">Choisir une filière</option>
                 @foreach($filieres as $filiere)
                     <option value="{{ $filiere->IDFILIERE }}"
@@ -37,7 +37,7 @@
         <br>
         {{-- Module et bouton --}}
         <div class="col-md-5">
-            <form action="{{ route('Enseignant.cours') }}"
+            <form action="{{ route('Cours.cours') }}"
                 method="GET"
                 id="formModule">
                 <input type="hidden"
@@ -95,18 +95,18 @@
                             <td>{{ $document->date_pub }}</td>
                             <td>
                                 <div class="cours-actions">
-                                    <a href="{{ route('Enseignant.cours.consulter', $document->IDCOURS) }}"
+                                    <a href="{{ route('Cours.cours.consulter', $document->IDCOURS) }}"
                                     target="_blank"
                                     class="btn-cours btn-consulter">
                                         <i class="bi bi-eye"></i>
                                         Consulter
                                     </a>
-                                    <a href="{{ route('Enseignant.cours.telecharger', $document->IDCOURS) }}"
+                                    <a href="{{ route('Cours.cours.telecharger', $document->IDCOURS) }}"
                                     class="btn-cours btn-telecharger">
                                         <i class="bi bi-download"></i>
                                         Télécharger
                                     </a>
-                                    <form action="{{ route('Enseignant.cours.supprimer', $document->IDCOURS) }}"
+                                    <form action="{{ route('Cours.cours.supprimer', $document->IDCOURS) }}"
                                         method="POST"
                                         onsubmit="return confirm('Voulez-vous vraiment supprimer ce document ?')">
 

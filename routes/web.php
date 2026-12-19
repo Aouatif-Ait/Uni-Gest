@@ -2,10 +2,15 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EnseignantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\EtudiantController;
+use App\Http\Controllers\ModuleController;
+use App\Http\Controllers\NoteController;
+use App\Http\Controllers\MoyenneController;
+use App\Http\Controllers\CoursController;
 use App\Http\Controllers\SujetPfeController;
 use App\Http\Controllers\ListeEtudiantsController;
 use App\Http\Controllers\ListeEnseignantsController;
@@ -13,32 +18,12 @@ use App\Http\Controllers\ListeFilieresController;
 use App\Http\Controllers\AnnonceController;
 use App\Http\Controllers\ExamenController;
 
-
-// Inscription libre Enseignant
-Route::get('/register/enseignant', [
-    EnseignantController::class,
-    'create'
-])->name('enseignant.create');
-
-Route::post('/register/enseignant', [
-    EnseignantController::class,
-    'store'
-])->name('enseignant.store');
-
-// Inscription libre Etudiant
-Route::get('/register/etudiant', [EtudiantController::class, 'create'])
-    ->name('etudiant.create');
-
-Route::post('/register/etudiant', [EtudiantController::class, 'store'])
-    ->name('etudiant.store');
-
-
+// Routes publiques
 Route::get('/', function () {
 
     // si l'utilisateur pas authentifié
     if (!Auth::check()) {
-        return view('accueil');
-    }
+        return view('accueil'); }
 
     // l'utilisateur enregistré
     $utilisateur = Auth::user();
@@ -57,43 +42,64 @@ Route::get('/', function () {
 
         default:
             Auth::logout();
-
             return redirect('/login');
     }
 })->name('accueil');
 
+// Inscription libre Enseignant
+Route::get('/register/enseignant', [ EnseignantController::class, 'create' ])
+    ->name('enseignant.create');
+
+Route::post('/register/enseignant', [ EnseignantController::class, 'store' ])
+    ->name('enseignant.store');
+
+// Inscription libre Etudiant
+Route::get('/register/etudiant', [EtudiantController::class, 'create'])
+    ->name('etudiant.create');
+
+Route::post('/register/etudiant', [EtudiantController::class, 'store'])
+    ->name('etudiant.store');
+
 // Authentification
 Route::middleware('guest')->group(function () {
+
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+// Déconnexion de l'utilisateur connecté
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
+//Routes communes aux utilisateurs authentifiés
 Route::middleware('auth')->group(function () {
+
     // Profil
     Route::get('/profil', [ProfileController::class, 'profil'])
         ->name('profil');
 
     Route::put('/profil', [ProfileController::class, 'update'])
         ->name('profil.update');
-    
-    //Liste de tout les etudiants 
-    Route::get('etudiants', [ListeEtudiantsController::class, 'listerEtudiants'])
-            ->name('Etudiant.liste');
+        
+    // Listes générales
+    Route::prefix('')->group(function () {
 
-    //Liste de tout les enseignants 
-    Route::get('enseignants', [ListeEnseignantsController::class, 'listerEnseignants'])
-            ->name('Enseignant.liste');
+        //Liste de tout les etudiants 
+        Route::get('etudiants', [ListeEtudiantsController::class, 'listerEtudiants'])
+                ->name('Etudiant.liste');
 
-    //Liste de tout les filieres 
-    Route::get('filieres', [ListeFilieresController::class, 'listerFilieres'])
-            ->name('Filiere.liste');
-    
+        //Liste de tout les enseignants 
+        Route::get('enseignants', [ListeEnseignantsController::class, 'listerEnseignants'])
+                ->name('Enseignant.liste');
+
+        //Liste de tout les filieres 
+        Route::get('filieres', [ListeFilieresController::class, 'listerFilieres'])
+                ->name('Filiere.liste');
+    });
+
     // Consultation des examens
     Route::get('/examens', [ExamenController::class, 'listerExamens'])
         ->name('Examens.liste');
@@ -101,12 +107,12 @@ Route::middleware('auth')->group(function () {
 });
 
 // Espace Administrateur
-Route::middleware(['auth', 'role:Administrateur'])
-    ->prefix('admin')
-    ->group(function () {
-        Route::get('/', function () {
-            return view('Administrateur.administrateur');
-        })->name('admin');
+Route::middleware(['auth', 'role:Administrateur']) ->prefix('admin') ->group(function () {
+    
+    // Dashboard
+    Route::get('/', function () {
+        return view('Administrateur.administrateur');
+    })->name('admin');
 
     // Gestion des annonces
     Route::prefix('annonces')->name('annonces.')->group(function () {
@@ -142,144 +148,120 @@ Route::middleware(['auth', 'role:Administrateur'])
 });
 
 // Espace Enseignant
-Route::middleware(['auth', 'role:Enseignant'])
-    ->prefix('enseignant')
-    ->group(function () {
-        Route::get('/', [EnseignantController::class, 'index'])
+Route::middleware(['auth', 'role:Enseignant'])->prefix('enseignant')->group(function () {
+
+    // Dashboard
+    Route::get('/', [EnseignantController::class, 'index'])
             ->name('enseignant');
 
-    // Modules affectés à l'enseignant
-    Route::get('/mes-modules', [
-        EnseignantController::class,
-        'mesModules'
-    ])->name('Enseignant.modules');
+    // Gestion des modules
+    Route::prefix('')->group(function () {
 
-    //Les modules de chaque filière
-    Route::get('/Mes_filieresModules', [
-        EnseignantController::class,
-        'mesfilieresmodules'
-    ])->name('Enseignant.Filieresmodules');
+        // Modules affectés à l'enseignant
+        Route::get('/mes-modules', [ ModuleController::class, 'mesModules' ])
+            ->name('Enseignant.modules');
 
-    //La listes des étudiants pour chaque modules
-    Route::get('/Mes_etudiantsModule/{id}/{annee}', [
-        EnseignantController::class,
-        'mesetudiantsModule'
-    ])->name('Enseignant.Modulesetudiants');
-    
-    //Les modules de chaque filière
-    Route::get('/notes', [
-        EnseignantController::class,
-        'getFilieres'
-    ])->name('Enseignant.gestionNotes');
+        //Les modules de chaque filière
+        Route::get('/Mes_filieresModules', [ ModuleController::class,'mesfilieresmodules'])
+            ->name('Enseignant.Filieresmodules');
 
-    //les semestres de de chaque module 
-    Route::get(
-    '/semestres/{idFiliere}',[
-        EnseignantController::class, 
-        'getSemestres'
-    ])->name('Enseignant.semestres');
-    
-    //les modules de chaque filieres
-    Route::get('/modules/{idSemestre}', [
-        EnseignantController::class,
-        'getModules'
-    ])->name('Enseignant.getModules');
+        //La listes des étudiants pour chaque modules
+        Route::get('/Mes_etudiantsModule/{id}/{annee}', [ ModuleController::class, 'mesetudiantsModule'])
+            ->name('Enseignant.Modulesetudiants');
+    });
 
-    //affichages des etudiants de chaque modules
-    Route::post('/notes/etudiants', [
-        EnseignantController::class,
-    'afficherEtudiants'
-    ])->name('Enseignant.afficherEtudiants');
+    //Gestion des notes
+        //Charger les filières
+        Route::get('/notes', [ NoteController::class, 'getFilieres' ])
+            ->name('Enseignant.gestionNotes');
 
-    //enregister les motes
-    Route::post('/notes/enregistrer', [
-        EnseignantController::class,
-    'enregistrerNotes'
-    ])->name('Enseignant.enregistrerNotes');
+        //Charger les semestres
+        Route::get('/semestres/{idFiliere}',[ NoteController::class, 'getSemestres'])
+            ->name('Enseignant.semestres');
+        
+        //Charger les modules
+        Route::get('/modules/{idSemestre}', [ NoteController::class, 'getModules' ])
+            ->name('Enseignant.getModules');
 
-    //caluler les moyennes
-    Route::get('/moyennes', [
-        EnseignantController::class,
-        'moyennes'
-    ])->name('Enseignant.moyennes');
+        //affichages des etudiants
+        Route::post('/notes/etudiants', [ NoteController::class, 'afficherEtudiants' ])
+            ->name('Enseignant.afficherEtudiants');
 
-    //rechercher les moyennes des etudiants
-    Route::post('/moyennes/rechercher', [
-        EnseignantController::class,
-        'rechercherMoyennes'
-    ])->name('Enseignant.rechercherMoyennes');
+        //enregister les motes
+        Route::post('/notes/enregistrer', [ NoteController::class, 'enregistrerNotes' ])
+            ->name('Enseignant.enregistrerNotes');
 
-    // Charger automatiquement les modules selon la filière
-    Route::get('/cours/modules/{idFiliere}', [
-        EnseignantController::class,
-        'getModulesCours'
-    ])->name('Enseignant.cours.modules');
+    //Gestion des moyennes
+    Route::prefix('moyennes')->group(function () {
+        //Afficher la page des moyennes.
+        Route::get('/', [ MoyenneController::class, 'moyennes' ])
+            ->name('Enseignant.moyennes');
 
-    // Supports de cours
-    Route::get('/cours', [
-        EnseignantController::class,
-        'mesCours'
-    ])->name('Enseignant.cours');
+        //rechercher les moyennes des etudiants
+        Route::post('/rechercher', [ MoyenneController::class, 'rechercherMoyennes' ])
+            ->name('Enseignant.rechercherMoyennes');
+    });
 
-    // Formulaire de dépôt
-    Route::get('/cours/create', [
-        EnseignantController::class,
-        'creerCours'
-    ])->name('Enseignant.cours.create');
+    //Gestion des cours
+    Route::prefix('cours')->group(function () {
 
-    // Enregistrement du document
-    Route::post('/cours', [
-        EnseignantController::class,
-        'enregistrerCours'
-    ])->name('Enseignant.cours.store');
+        // Supports de cours
+        Route::get('/', [ CoursController::class, 'mesCours' ])
+            ->name('Cours.cours');
 
-    // Enregistrement du document
-    Route::get('/enseignant/cours/{id}/consulter',
-        [EnseignantController::class, 'consulterCours']
-    )->name('Enseignant.cours.consulter');
+        // Charger automatiquement les modules selon la filière
+        Route::get('/modules/{idFiliere}', [ CoursController::class, 'getModulesCours'])
+            ->name('Cours.cours.modules');
 
-    // Suppression du document
-    Route::delete('/cours/{id}/supprimer',
-        [EnseignantController::class, 
-        'supprimerCours']
-    )->name('Enseignant.cours.supprimer');
+        // Formulaire de dépôt
+        Route::get('/create', [ CoursController::class, 'creerCours' ])
+            ->name('Cours.cours.create');
 
-    // Télechargement du document
-    Route::get('/cours/{id}/telecharger',
-        [EnseignantController::class, 
-        'telechargerCours']
-    )->name('Enseignant.cours.telecharger');
+        // Enregistrement du document
+        Route::post('/', [ CoursController::class, 'enregistrerCours' ])
+            ->name('Cours.cours.store');
+
+        // Enregistrement du document
+        Route::get('/{id}/consulter', [CoursController::class, 'consulterCours'])
+            ->name('Cours.cours.consulter');
+
+        // Suppression du document
+        Route::delete('/{id}/supprimer', [CoursController::class, 'supprimerCours'])
+            ->name('Cours.cours.supprimer');
+
+        // Télechargement du document
+        Route::get('/{id}/telecharger', [CoursController::class, 'telechargerCours'])
+            ->name('Cours.cours.telecharger');
+    });
 
     // Gestion des sujets PFE
     Route::prefix('pfe')->name('Enseignant.PFE.')->group(function () {
 
-        Route::get('/sujets/create', [SujetPfeController::class, 'create'])
-            ->name('sujets.create');
+        Route::prefix('sujets')->group(function () {
 
-        Route::post('/sujets', [SujetPfeController::class, 'store'])
-            ->name('sujets.store');
+            Route::get('/', [SujetPfeController::class, 'index'])
+                ->name('sujets');
 
-        Route::get('/sujets', [SujetPfeController::class, 'index'])
-            ->name('sujets');
+            Route::get('/create', [SujetPfeController::class, 'create'])
+                ->name('sujets.create');
 
-        Route::get('/sujets/{id}/edit', [SujetPfeController::class, 'formeModifierSujet'])
-            ->name('sujets.edit');
+            Route::post('/', [SujetPfeController::class, 'store'])
+                ->name('sujets.store');
 
-        Route::put('/sujets/{id}', [SujetPfeController::class, 'modifierSujet'])
-            ->name('sujets.update');
+            Route::get('/{id}/edit', [SujetPfeController::class, 'formeModifierSujet'])
+                ->name('sujets.edit');
 
-        Route::delete('/sujets/{id}', [SujetPfeController::class, 'supprimerSujet'])
-            ->name('sujets.destroy');
+            Route::put('/{id}', [SujetPfeController::class, 'modifierSujet'])
+                ->name('sujets.update');
+
+            Route::delete('/{id}', [SujetPfeController::class, 'supprimerSujet'])
+                ->name('sujets.destroy');
+        });
     });
-
-    
-
 });
 
 // Espace Etudiant
-Route::middleware(['auth', 'role:Etudiant'])
-    ->prefix('etudiant')
-    ->group(function () {
+Route::middleware(['auth', 'role:Etudiant']) ->prefix('etudiant') ->group(function () {
 
     Route::get('/', function () {
         return view('Etudiant.etudiant');
@@ -289,16 +271,4 @@ Route::middleware(['auth', 'role:Etudiant'])
     Route::get('/annonces', [ AnnonceController::class, 'afficherAnnonces' ])
         ->name('Annonces.index');
 
-});
-
-
-Route::get('/test-filieres', function () {
-    $controller = app(\App\Http\Controllers\ListeFilieresController::class);
-
-    return response()->json([
-        'controller' => get_class($controller),
-        'file' => (new ReflectionClass($controller))->getFileName(),
-        'method_exists' => method_exists($controller, 'listerFilieres'),
-        'methods' => get_class_methods($controller),
-    ]);
 });

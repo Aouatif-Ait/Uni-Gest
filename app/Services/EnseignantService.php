@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class EnseignantService{
     
-    /// Récupérer l'enseignant connecté
+    // Récupérer l'enseignant connecté
     public function recupererenseignant(){
         // Utilisateur connecté
         $utilisateur = auth()->user();

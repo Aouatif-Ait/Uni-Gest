@@ -12,6 +12,7 @@ class Filiere extends Model{
     protected $primaryKey = 'IDFILIERE';
 
     public $timestamps = false;
+   protected $fillable = ['code', 'nom', 'IDCYCLE'];
 
     public function cycle(): BelongsTo{
 

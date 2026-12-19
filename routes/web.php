@@ -142,6 +142,9 @@ Route::middleware(['auth', 'role:Administrateur']) ->prefix('admin') ->group(fun
             ->name('destroy');
 
     });
+    // Gestion des filières 
+    Route::resource('filieres', \App\Http\Controllers\FiliereController::class)
+    ->except(['show', 'index']);
 });
 
 // Espace Enseignant

@@ -430,6 +430,7 @@ function initialiserGestionNotes() {
 
 /* 8. SUPPORTS DE COURS
    Chargement dynamique des modules selon la filière */
+
 function initialiserSupportsCours() {
 
     const filiereSelect = document.getElementById('idFiliere');
@@ -437,35 +438,35 @@ function initialiserSupportsCours() {
     const filiereHidden = document.getElementById('filiereHidden');
     const message = document.getElementById('modulesMessage');
 
-    // Cette fonction concerne uniquement la page Supports de cours
     if (!filiereSelect || !moduleSelect || !filiereHidden) {
         return;
     }
 
     filiereSelect.addEventListener('change', async function () {
-        const idFiliere = this.value;
 
-        // Mettre à jour le champ caché
+        const idFiliere = this.value;
         filiereHidden.value = idFiliere;
 
-        // Réinitialiser la liste des modules
         moduleSelect.innerHTML =
             '<option value="">Choisir un module</option>';
+
         moduleSelect.disabled = true;
 
         if (message) {
             message.textContent = '';
         }
-        if (!idFiliere) return;
+
+        if (!idFiliere) {
+            moduleSelect.disabled = false;
+            return;
+        }
 
         try {
-            // Construire l'URL de la requête
             const url = filiereSelect.dataset.url.replace(
                 '__ID__',
                 encodeURIComponent(idFiliere)
             );
 
-            // Récupérer les modules depuis Laravel
             const response = await fetch(url, {
                 headers: {
                     'Accept': 'application/json'
@@ -475,6 +476,7 @@ function initialiserSupportsCours() {
             if (!response.ok) {
                 throw new Error('Erreur HTTP : ' + response.status);
             }
+
             const modules = await response.json();
 
             if (modules.length === 0) {
@@ -483,29 +485,32 @@ function initialiserSupportsCours() {
                         'Aucun module disponible pour cette filière.';
                 }
 
+                moduleSelect.disabled = false;
                 return;
             }
 
-            // Ajouter les modules dans la liste
             modules.forEach(item => {
                 const option = document.createElement('option');
                 option.value = item.IDMODULE;
                 option.textContent = item.intitule;
                 moduleSelect.appendChild(option);
-
             });
 
             moduleSelect.disabled = false;
-            
+
         } catch (error) {
+
             console.error(
                 'Erreur lors du chargement des modules :',
                 error
             );
+
             if (message) {
                 message.textContent =
                     'Impossible de charger les modules.';
             }
+
+            moduleSelect.disabled = false;
         }
     });
 }

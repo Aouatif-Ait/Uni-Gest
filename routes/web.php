@@ -4,9 +4,11 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\EnseignantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\EtudiantController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\MoyenneController;
@@ -23,7 +25,8 @@ Route::get('/', function () {
 
     // si l'utilisateur pas authentifié
     if (!Auth::check()) {
-        return view('accueil'); }
+        return app(AccueilController::class)->index();
+    }
 
     // l'utilisateur enregistré
     $utilisateur = Auth::user();
@@ -59,6 +62,20 @@ Route::get('/register/etudiant', [EtudiantController::class, 'create'])
 
 Route::post('/register/etudiant', [EtudiantController::class, 'store'])
     ->name('etudiant.store');
+
+// Mot de passe oublié
+Route::get('/mot-de-passe-oublie', [PasswordResetController::class, 'create'])
+    ->name('password.request');
+
+Route::post('/mot-de-passe-oublie', [PasswordResetController::class, 'email'])
+    ->name('password.email');
+
+// Réinitialisation du mot de passe
+Route::get('/reinitialiser-mot-de-passe/{token}', [PasswordResetController::class, 'showResetForm'])
+    ->name('password.reset');
+
+Route::post('/reinitialiser-mot-de-passe', [PasswordResetController::class, 'reset'])
+    ->name('password.update');
 
 // Authentification
 Route::middleware('guest')->group(function () {

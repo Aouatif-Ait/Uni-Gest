@@ -23,7 +23,7 @@
                 Filière
             </label>
             <select id="idFiliere"
-                    class="form-select"
+                    class="form-select champ-recherche"
                     data-url="{{ route('Cours.cours.modules', ['idFiliere' => '__ID__']) }}">
                 <option value="">Choisir une filière</option>
                 @foreach($filieres as $filiere)
@@ -49,7 +49,7 @@
                 </label>
                 <select name="idModule"
                         id="idModule"
-                        class="form-select"
+                        class="form-select champ-recherche"
                         required>
 
                     <option value="">Choisir un module</option>

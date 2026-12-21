@@ -4,19 +4,24 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+
 use App\Services\EnseignantService;
+use App\Services\AnneeUniversitaireService;
 use App\Models\Etudiant;
 use App\Models\Utilisateur;
 use App\Models\Enseignant;
-use Illuminate\Http\Request;
+use App\Models\Affectation;
 
 class EnseignantController extends Controller{
 
     protected $enseignantService;
+    protected $anneeUniversitaireService;
 
-    public function __construct( EnseignantService $enseignantService ) {
+    public function __construct( EnseignantService $enseignantService, AnneeUniversitaireService $anneeUniversitaireService ) {
 
-        $this->enseignantService = $enseignantService;        
+        $this->enseignantService = $enseignantService;   
+        $this->anneeUniversitaireService = $anneeUniversitaireService;     
     }
 
     public function create(){
@@ -73,8 +78,11 @@ class EnseignantController extends Controller{
 
     public function index(){
 
-        /// Récupérer l'enseignant connecté
+        // Récupérer l'enseignant connecté
         $enseignant = $this->enseignantService->recupererenseignant();
+
+        // Récupérer l'année universitaire active
+        $annee = $this->anneeUniversitaireService->recupererannee();
 
         // Cours de l'enseignant
         $cours = $enseignant->cours()
@@ -105,40 +113,90 @@ class EnseignantController extends Controller{
         })
         ->get();
 
-        // Statistiques par filière
-        $statsParFiliere = DB::table('Inscription')
-            ->join('Etudiant', 'Inscription.IDETUD', '=', 'Etudiant.IDETUD')
-            ->join('Filiere', 'Inscription.IDFILIERE', '=', 'Filiere.IDFILIERE')
-            ->join('Pfe', 'Etudiant.IDPFE', '=', 'Pfe.IDPFE')
-            ->where('Pfe.IDENSG', $enseignant->IDENSG)
-            ->select(
-                'Filiere.nom',
-                DB::raw('COUNT(DISTINCT Etudiant.IDETUD) as total')
-            )
-            ->groupBy('Filiere.IDFILIERE', 'Filiere.nom')
-            ->orderBy('Filiere.nom')
+        // Nombre de modules affectés pendant l'année active
+        $modulesAffectes = Affectation::where('IDENSG', $enseignant->IDENSG)
+            ->where('IDANNEE', $annee->IDANNEE)
+            ->distinct('IDMODULE')
+            ->count('IDMODULE');
+
+        // Nombre d'examens des modules affectés pendant l'année active
+        $examens = DB::table('Examen as E')
+            ->join('Sessionexamen as S', 'E.IDSX', '=', 'S.IDSX')
+            ->join('Affectation as A', 'E.IDMODULE', '=', 'A.IDMODULE')
+            ->where('A.IDENSG', $enseignant->IDENSG)
+            ->where('A.IDANNEE', $annee->IDANNEE)
+            ->where('S.IDANNEE', $annee->IDANNEE)
+            ->distinct()
+            ->count('E.IDEXAMEN');
+
+         // Nombre de notes saisies par cet enseignant
+        // uniquement pour ses modules et les examens de l'année active
+        $notesSaisies = DB::table('NoteEtudiant as NE')
+            ->join('Note as N', 'NE.IDNOTE', '=', 'N.IDNOTE')
+            ->join('Examen as E', 'NE.IDEXAMEN', '=', 'E.IDEXAMEN')
+            ->join('Sessionexamen as S', 'E.IDSX', '=', 'S.IDSX')
+            ->join('Affectation as A', 'E.IDMODULE', '=', 'A.IDMODULE')
+            ->where('N.IDENSG', $enseignant->IDENSG)
+            ->where('A.IDENSG', $enseignant->IDENSG)
+            ->where('A.IDANNEE', $annee->IDANNEE)
+            ->where('S.IDANNEE', $annee->IDANNEE)
+            ->distinct()
+            ->count('N.IDNOTE');
+
+        // Évolution des cours déposés par mois
+        $evolutionCours = DB::table('Cours')
+            ->selectRaw("DATE_FORMAT(date_pub, '%Y-%m') as mois, COUNT(*) as total")
+            ->where('IDENSG', $enseignant->IDENSG)
+            ->where('IDANNEE', $annee->IDANNEE)
+            ->groupBy('mois')
+            ->orderBy('mois')
             ->get();
 
-        // Statistiques générales
+        // Nombre de notes saisies par examen
+        $notesParExamen = DB::table('NoteEtudiant as NE')
+            ->join('Note as N', 'NE.IDNOTE', '=', 'N.IDNOTE')
+            ->join('Examen as E', 'NE.IDEXAMEN', '=', 'E.IDEXAMEN')
+            ->join('Module as M', 'E.IDMODULE', '=', 'M.IDMODULE')
+            ->join('Sessionexamen as S', 'E.IDSX', '=', 'S.IDSX')
+            ->join('Affectation as A', 'E.IDMODULE', '=', 'A.IDMODULE')
+            ->where('N.IDENSG', $enseignant->IDENSG)
+            ->where('A.IDENSG', $enseignant->IDENSG)
+            ->where('A.IDANNEE', $annee->IDANNEE)
+            ->where('S.IDANNEE', $annee->IDANNEE)
+            ->select(
+                'E.IDEXAMEN',
+                'M.intitule',
+                'S.type_session'
+            )
+            ->selectRaw('COUNT(DISTINCT N.IDNOTE) as total')
+            ->groupBy(
+                'E.IDEXAMEN',
+                'M.intitule',
+                'S.type_session'
+            )
+            ->orderBy('M.intitule')
+            ->get();
+
+        // Statistiques principales
         $stats = [
-            'cours' => $cours->count(),
+            'modules' => $modulesAffectes,
+            'examens' => $examens,
+            'notes' => $notesSaisies,
             'pfe' => $pfes->count(),
-            'documents' => $cours
-                ->whereNotNull('chemin_fichier')
-                ->count(),
-            'etudiants' => $etudiants->count(),
         ];
 
         return view(
             'Enseignant.enseignant',
             compact(
                 'enseignant',
+                'annee',
                 'cours',
                 'cours5',
                 'pfes',
                 'etudiants',
                 'stats',
-                'statsParFiliere'
+                'evolutionCours',
+                'notesParExamen'
             )
         );   
     }

@@ -136,7 +136,7 @@
             >
         </div>
 
-        <button type="submit" class="btn-primary">
+        <button type="submit" class="btn-cours btn-consulter">
             Enregistrer les modifications
         </button>
 

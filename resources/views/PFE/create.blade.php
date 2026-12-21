@@ -70,11 +70,11 @@
             <br>
             <div class="d-flex justify-content-end gap-2">
                 <a href="{{ route('Enseignant.PFE.sujets') }}"
-                   class="btn btn-outline-secondary">
+                   class="btn-cours btn-consulter">
                     Annuler
                 </a>
-            &nbsp;&nbsp;&nbsp;&nbsp;
-                <button type="submit" class="btn btn-primary">
+            &nbsp;&nbsp;&nbsp;&nbsp; 
+                <button type="submit" class="btn-cours btn-consulter">
                     <i class="bi bi-save"></i>
                     Enregistrer le sujet
                 </button>

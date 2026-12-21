@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -11,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Hidden(['mtpasse'])]
 
 class Utilisateur extends Authenticatable{
+
+    use Notifiable;
+    
     protected $table = 'Utilisateur';
 
     protected $primaryKey = 'IDUSER';

@@ -100,7 +100,7 @@
 
                 <button type="submit" class="btn-login block">Se connecter</button>
                 <div class="inscription-menu">
-                    <button type="button" class="btn-inscription">
+                    <button type="button" class="fas fa-arrow-left">
                         <i class="bi bi-person-plus"></i>
                         Inscription
                     </button>

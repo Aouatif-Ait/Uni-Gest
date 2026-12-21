@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Examen extends Model
-{
+class Examen extends Model{
+    
     protected $table = 'Examen';
     
     protected $primaryKey = 'IDEXAMEN';

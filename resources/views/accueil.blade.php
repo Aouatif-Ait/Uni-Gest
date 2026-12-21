@@ -1,29 +1,24 @@
 {{-- resources/views/accueil.blade.php — page d'accueil commune à tous les visiteurs --}}
 @php
-    $stats = $stats ?? ['etudiants' => 200, 'enseignants' => 20, 'filieres' => 8];
+    $stats = $stats ?? ['etudiants' => 0, 'enseignants' => 0, 'filieres' => 0];
 
-    $annonces = $annonces ?? [
-        ['titre' => 'Dépôt des sujets de PFE',            'date' => '10 Nov', 'auteur' => 'Responsable PFE'],
-        ['titre' => 'Convocations de la session normale', 'date' => '08 Nov', 'auteur' => 'Administration'],
-        ['titre' => 'Réunion du département',             'date' => '05 Nov', 'auteur' => 'Administration'],
-    ];
+    $annonces = $annonces ?? [];
 
     $profils = [
     ['Étudiant',
      'Consulter ses notes, ses convocations et ses cours, candidater aux sujets de PFE et envoyer une réclamation.',
-     'M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'],
+     'M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z',
+     'student'],
 
     ['Enseignant',
      'Gérer ses cours, TD et TP, saisir les notes, surveiller les examens et encadrer des projets de fin d\'études.',
-     'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
-
-    ['Responsable PFE',
-     'Proposer des sujets, suivre les candidatures et contrôler l\'affectation des encadrants.',
-     'M9 12l2 2 4-4 M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+     'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+     'teacher'],
 
     ['Administrateur',
      'Administrer les comptes, les filières, les modules, les examens et les annonces du département.',
-     'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+     'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+     'admin'],
     ];
 
     
@@ -95,11 +90,10 @@
                 <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                 <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4l1.4-1.4"/></svg>
             </button>
-                <a href="{{ route('login') }}" class="btn btn-primary">Se connecter</a>      
-        </div>
+                <a href="{{ route('login') }}" class="btn btn-ghost">Se connecter</a>
         <div class="inscription-menu">
             <button type="button" class="btn-inscription">
-                <i class="bi bi-person-plus"></i>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
                 Inscription
             </button>
 
@@ -112,6 +106,7 @@
                     S'inscrire en tant qu'étudiant
                 </a>
             </div>
+        </div>
         </div>
     </div>
 </header>
@@ -127,68 +122,18 @@
                 <div class="v-cta">
                     <a href="{{ route('login') }}" class="btn btn-primary">Se connecter</a>
                     <a href="#profils" class="btn btn-ghost">Découvrir les espaces</a>
-                </div>
+                </div>      
+            </div>
 
-                <div class="v-figures">
+            <img class="v-hero-img"
+             src="{{ asset('images/accueil/hero-unigest.png') }}"
+             alt="Étudiants devant la faculté">
+
+            <div class="v-figures">
                     <div><b>{{ number_format($stats['etudiants'], 0, ',', ' ') }}</b><span>Étudiants</span></div>
                     <div><b>{{ number_format($stats['enseignants'], 0, ',', ' ') }}</b><span>Enseignants</span></div>
                     <div><b>{{ number_format($stats['filieres'], 0, ',', ' ') }}</b><span>Filières</span></div>
                 </div>
-            </div>
-            
-            <div class="v-preview" aria-hidden="true">
-                {{-- Bases de données --}}
-                <div class="v-mini">
-                    <span class="tile">
-                        <svg viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <ellipse cx="12" cy="5" rx="9" ry="3"/>
-                            <path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>
-                            <path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>
-                        </svg>
-                    </span>
-                    <div>
-                        <b>Bases de données</b>
-                        <small>Amphi A · 12 Nov, 09:00</small>
-                    </div>
-                    <span class="val">Convoqué</span>
-                </div>
-                {{-- Moyenne du semestre --}}
-                <div class="v-mini">
-                    <span class="tile">
-                        <svg viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 3v18h18"/>
-                            <path d="M7 14l4-4 4 3 6-7"/>
-                            <path d="M17 6h4v4"/>
-                        </svg>
-                    </span>
-                    <div>
-                        <b>Moyenne du semestre</b>
-                        <small>Licence IA</small>
-                    </div>
-                    <span class="val">16,90 / 20</span>
-                </div>
-                {{-- Candidature PFE --}}
-                <div class="v-mini">
-                    <span class="tile">
-                        <svg viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M6 2h9l5 5v15H6z"/>
-                            <path d="M15 2v6h5"/>
-                            <path d="m9 15 2 2 5-5"/>
-                        </svg>
-                    </span>
-                    <div>
-                        <b>Candidature PFE</b>
-                        <small>Sujet validé par l'encadrant</small>
-                    </div>
-                    <span class="val">Acceptée</span>
-                </div>
-            </div>
         </div>
     </section>
 
@@ -199,16 +144,17 @@
                 <h2>Un espace adapté à chaque profil</h2>
                 <p>Chaque utilisateur retrouve uniquement ce qui le concerne après sa connexion.</p>
             </div>
-            <div class="v-grid four">
-                @foreach ($profils as [$titre, $texte, $icone])
+            <div class="v-grid three">
+                @foreach ($profils as [$titre, $texte, $icone, $image])
                     <article class="v-card">
+                        <div class="v-card-image {{ $image }}" aria-hidden="true"></div>
                         <span class="tile"><svg viewBox="0 0 24 24"><path d="{{ $icone }}"/></svg></span>
                         <h3>{{ $titre }}</h3>
                         <p>{{ $texte }}</p>
+                        <a class="v-more" href="{{ route('login') }}">En savoir plus →</a>
                     </article>
                 @endforeach
             </div>
-        </div>
     </section>
 
     {{-- ===== Fonctionnalités ===== --}}
@@ -229,33 +175,74 @@
         </div>
     </section>
 
-    {{-- ===== Annonces ===== --}}
-    <section class="v-section" id="annonces">
-        <div class="v-wrap">
-            <div class="v-title">
-                <h2>Dernières annonces</h2>
-                <p>Les informations officielles du département.</p>
-            </div>
-            <ul class="list">
-                @forelse ($annonces as $a)
-                    <li>
-                        <span class="tile"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zm14-2a4 4 0 0 1 0 6"/></svg></span>
-                        <div class="txt"><b>{{ $a['titre'] }}</b><small>{{ $a['auteur'] }}</small></div>
-                        <time>{{ $a['date'] }}</time>
-                    </li>
-                @empty
-                    <li><div class="txt"><b>Aucune annonce pour le moment.</b></div></li>
-                @endforelse
-            </ul>
+    
+{{-- ===== Annonces ===== --}}
+<section class="v-section" id="annonces">
+    <div class="v-wrap">
+
+        <div class="v-annonces-layout">
+        <div>
+        <div class="v-title left">
+            <h2>Dernières annonces</h2>
+            <p>Les informations officielles du département.</p>
         </div>
-    </section>
+
+        <ul class="list">
+
+            @forelse ($annonces as $a)
+
+                <li>
+                    <span class="tile">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zm14-2a4 4 0 0 1 0 6"/>
+                        </svg>
+                    </span>
+
+                    <div class="txt">
+                        <b>{{ $a['titre'] }}</b>
+
+                        <small>
+                            {{ $a['auteur'] }}
+                        </small>
+
+                        <p>
+                            {{ Str::limit($a['contenu'], 120) }}
+                        </p>
+                    </div>
+
+                    <time>
+                        {{ $a['date'] }}
+                    </time>
+                </li>
+
+            @empty
+
+                <li>
+                    <div class="txt">
+                        <b>Aucune annonce pour le moment.</b>
+                        <small>Les nouvelles annonces apparaîtront ici.</small>
+                    </div>
+                </li>
+
+            @endforelse
+
+        </ul>
+        </div>
+        <div class="v-annonces-art" aria-hidden="true"></div>
+        </div>
+
+    </div>
+</section>
 
     {{-- ===== Bandeau final ===== --}}
     <section class="v-wrap">
         <div class="v-band">
-            <h2>Accédez à votre espace UniGest</h2>
-            <p>Connectez-vous avec votre compte universitaire pour consulter vos informations.</p>
-            <a href="{{ route('login') }}" class="btn btn-primary">Se connecter</a>
+            <div class="v-band-art" aria-hidden="true"></div>
+            <div class="v-band-text">
+                <h2>Accédez à votre espace UniGest</h2>
+                <p>Connectez-vous avec votre compte universitaire pour consulter vos informations.</p>
+            </div>
+            <a href="{{ route('login') }}" class="btn btn-light">Se connecter</a>
         </div>
     </section>
 </main>

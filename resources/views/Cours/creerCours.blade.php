@@ -32,7 +32,7 @@
             <label class="form-label">Titre du document</label>
             <input type="text"
                    name="titre"
-                   class="form-control"
+                   class="form-control champ-recherche"
                    value="{{ old('titre') }}"
                    required>
         </div>
@@ -40,7 +40,7 @@
         <div class="mb-3">
             <label class="form-label">Type de document</label>
         
-            <select name="type_cours" class="form-select" required>
+            <select name="type_cours" class="form-control champ-recherche" required>
                 <option value="">Choisir un type</option>
                 <option value="cours" {{ old('type_cours') == 'cours' ? 'selected' : '' }}>Cours</option>
                 <option value="TD" {{ old('type_cours') == 'TD' ? 'selected' : '' }}>TD</option>
@@ -50,7 +50,7 @@
         <br>
         <div class="mb-3">
             <label class="form-label">Module</label>
-            <select name="IDMODULE" class="form-select" required>
+            <select name="IDMODULE" class="form-control champ-recherche" required>
                 <option value="">Choisir un module</option>
                 @foreach ($modules as $module)
                     <option value="{{ $module->IDMODULE }}"
@@ -63,7 +63,7 @@
         <br>
         <div class="mb-3">
             <label class="form-label">Année universitaire</label>
-            <select name="IDANNEE" class="form-select" required>
+            <select name="IDANNEE" class="form-control champ-recherche" required>
                 <option value="">Choisir une année</option>
                 @foreach ($annees as $annee)
                     <option value="{{ $annee->IDANNEE }}"
@@ -86,12 +86,12 @@
             </small>
         </div>
         <br>
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn-cours btn-consulter">
             Déposer le document
         </button>
-        <br>
+        
         <a href="{{ route('Cours.cours') }}"
-           class="btn btn-secondary">
+           class="btn-cours btn-consulter">
             Annuler
         </a>
     </form>

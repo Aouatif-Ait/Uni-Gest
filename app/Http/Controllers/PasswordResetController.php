@@ -75,7 +75,7 @@ class PasswordResetController extends Controller{
             $request->session()->regenerate();
 
             return match ($user->role) {
-                'Administrateur' => redirect()->route('administrateur'),
+                'Administrateur' => redirect()->route('admin'),
                 'Enseignant' => redirect()->route('enseignant'),
                 'Etudiant' => redirect()->route('etudiant'),
                 default => redirect()->route('login'),

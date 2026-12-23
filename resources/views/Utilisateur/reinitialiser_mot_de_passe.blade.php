@@ -5,9 +5,12 @@
 
         <div class="register-header">
             <div class="register-icon">
-                <i class="fas fa-lock"></i>
+                {{-- Icône cadenas --}}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="11" width="16" height="10" rx="2"/>
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                </svg>
             </div>
-
             <h2>Nouveau mot de passe</h2>
 
             <p>Veuillez saisir votre nouveau mot de passe.</p>
@@ -36,7 +39,7 @@
                     required
                 >
             </div>
-
+            <br>
             <div class="form-group">
                 <label for="password">Nouveau mot de passe</label>
                 <input
@@ -47,7 +50,7 @@
                     required
                 >
             </div>
-
+            <br>
             <div class="form-group">
                 <label for="password_confirmation">
                     Confirmer le mot de passe

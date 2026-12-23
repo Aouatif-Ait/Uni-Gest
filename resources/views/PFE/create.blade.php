@@ -33,7 +33,7 @@
                 <input type="text"
                        name="titre"
                        id="titre"
-                       class="form-control @error('titre') is-invalid @enderror"
+                       class="form-control champ-recherche @error('titre') is-invalid @enderror"
                        value="{{ old('titre') }}"
                        placeholder="Exemple : Développement d'une application intelligente"
                        required>
@@ -51,7 +51,7 @@
                 <textarea name="description_spfe"
                           id="description_spfe"
                           rows="5"
-                          class="form-control @error('description_spfe') is-invalid @enderror"
+                          class="form-control champ-recherche @error('description_spfe') is-invalid @enderror"
                           placeholder="Décrivez les objectifs et les détails du sujet...">{{ old('description_spfe') }}</textarea>
 
                 @error('description_spfe')
@@ -63,7 +63,7 @@
                 <label class="form-label">Année universitaire</label>
 
                 <input type="text"
-                    class="form-control"
+                    class="form-control champ-recherche"
                     value="{{ date('Y', strtotime($annee->date_debut)) }}/{{ date('Y', strtotime($annee->date_fin)) }}"
                     disabled>
             </div>

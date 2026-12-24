@@ -281,15 +281,15 @@
 }
 
 .v-card-image.student {
-    background-image: url('../images/accueil/profil-etudiant.svg');
+    background-image: url('../images/accueil/profil-etudiant.png');
 }
 
 .v-card-image.teacher {
-    background-image: url('../images/accueil/profil-enseignant.svg');
+    background-image: url('../images/accueil/profil-enseignant.png');
 }
 
 .v-card-image.admin {
-    background-image: url('../images/accueil/profil-administrateur.svg');
+    background-image: url('../images/accueil/profil-administrateur.png');
 }
 
 /* ===== FONCTIONNALITÉS ===== */
@@ -344,7 +344,7 @@
 }
 
 .v-annonces-art {
-    min-height: 330px;
+    max-height: 330px;
     background-image: url('../images/accueil/annonces-unigest.svg');
     background-position: center;
     background-size: contain;
@@ -448,7 +448,7 @@
     width: 145px;
     height: 110px;
     flex-shrink: 0;
-    background: url('../images/accueil/livres-unigest.svg')
+    background: url('../images/accueil/livres-unigest.png')
         center / contain no-repeat;
 }
 

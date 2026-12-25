@@ -27,7 +27,7 @@ class MoyenneController extends Controller{
         ->orderByDesc('cne')
         ->get(); 
 
-        return view('Enseignant.moyennes', compact('annees', 'cne'));
+        return view('Notes.moyennes', compact('annees', 'cne'));
     }
 
     // Rechercher et calculer les moyennes des étudiants
@@ -49,7 +49,7 @@ class MoyenneController extends Controller{
             $validated['idAnnee'] );
 
         // Retourner la vue
-        return view('Enseignant.moyennes', array_merge(
+        return view('Notes.moyennes', array_merge(
             ['annees' => $annees],
             $donnees,
             ['idAnnee' => $validated['idAnnee']]

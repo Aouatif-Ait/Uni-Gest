@@ -75,7 +75,8 @@
         </div>
     @else
     <br>
-        <div class="table-responsive">
+        
+        <div class="card span-2">
             <table class="table table-bordered table-hover">
 
                 <thead>
@@ -86,43 +87,43 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
+                    <tbody>
+                        @foreach($cours as $document)
+                        
+                            <tr>
+                                <td>{{ $document->titre }}</td>
+                                <td>{{ $document->type_cours }}</td>
+                                <td>{{ $document->date_pub }}</td>
+                                <td>
+                                    <div class="cours-actions">
+                                        <a href="{{ route('Cours.cours.consulter', $document->IDCOURS) }}"
+                                        target="_blank"
+                                        class="btn-cours btn-consulter">
+                                            <i class="bi bi-eye"></i>
+                                            Consulter
+                                        </a>
+                                        <a href="{{ route('Cours.cours.telecharger', $document->IDCOURS) }}"
+                                        class="btn-cours btn-telecharger">
+                                            <i class="bi bi-download"></i>
+                                            Télécharger
+                                        </a>
+                                        <form action="{{ route('Cours.cours.supprimer', $document->IDCOURS) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Voulez-vous vraiment supprimer ce document ?')">
 
-                <tbody>
-                    @foreach($cours as $document)
-                        <tr>
-                            <td>{{ $document->titre }}</td>
-                            <td>{{ $document->type_cours }}</td>
-                            <td>{{ $document->date_pub }}</td>
-                            <td>
-                                <div class="cours-actions">
-                                    <a href="{{ route('Cours.cours.consulter', $document->IDCOURS) }}"
-                                    target="_blank"
-                                    class="btn-cours btn-consulter">
-                                        <i class="bi bi-eye"></i>
-                                        Consulter
-                                    </a>
-                                    <a href="{{ route('Cours.cours.telecharger', $document->IDCOURS) }}"
-                                    class="btn-cours btn-telecharger">
-                                        <i class="bi bi-download"></i>
-                                        Télécharger
-                                    </a>
-                                    <form action="{{ route('Cours.cours.supprimer', $document->IDCOURS) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Voulez-vous vraiment supprimer ce document ?')">
+                                            @csrf
+                                            @method('DELETE')
 
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="btn-cours btn-supprimer">
-                                            <i class="bi bi-trash"></i>
-                                            Supprimer
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
+                                            <button type="submit" class="btn-cours btn-supprimer">
+                                                <i class="bi bi-trash"></i>
+                                                Supprimer
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
             </table>
         </div>
     @endif

@@ -48,7 +48,7 @@ class NoteController extends Controller{
         //récuperer les filères
         $filieres = $this->recupererFilieres($enseignant, $annee);
 
-        return view('Enseignant.gestionNotes', compact('filieres'));
+        return view('Notes.gestionNotes', compact('filieres'));
     }
 
     //Charger les semestres

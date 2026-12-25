@@ -14,7 +14,7 @@ class ModuleController extends Controller{
         $this->enseignantService = $enseignantService;        
     }
 
-    public function mesModules(){ 
+    public function mesmodules(){ 
         // Récupérer l'enseignant connecté
         $enseignant = $this->enseignantService->recupererenseignant();
 
@@ -37,10 +37,10 @@ class ModuleController extends Controller{
             ->orderByDesc('Anneeuniv.IDANNEE')
             ->get();
 
-        return view('Enseignant.modules', compact('modules'));
+        return view('Modules.modules', compact('modules'));
     }
     
-    public function mesfilieresmodules(){
+    public function mesfilieres(){
 
         // Récupérer l'enseignant connecté
         $enseignant = $this->enseignantService->recupererenseignant();
@@ -67,10 +67,10 @@ class ModuleController extends Controller{
                 return $groupe->values();
             });
 
-        return view('Enseignant.Filieresmodules', compact('filieres'));
+        return view('Filiere.FilieresEnseignant', compact('filieres'));
     }
 
-    public function mesetudiantsModule(int $id, int $annee){
+    public function mesetudiants(int $id, int $annee){
 
         // Récupérer l'enseignant connecté
         $enseignant = $this->enseignantService->recupererenseignant();
@@ -103,6 +103,6 @@ class ModuleController extends Controller{
             ->distinct()
             ->get();
 
-        return view('Enseignant.Modulesetudiants', compact('modules'));
+        return view('Etudiant.EtudiantsEnseignant', compact('modules'));
     }
 }

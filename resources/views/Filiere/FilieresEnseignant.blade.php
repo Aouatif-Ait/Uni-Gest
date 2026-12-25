@@ -1,4 +1,4 @@
-{{-- resources/views/Enseignant/enseignant.blade.php --}}
+{{-- resources/views/Filiere/FilieresEnseignant.blade.php --}}
 
 @include('layouts.haut', [
     'titre' => 'UniGest — Espace Enseignant'
@@ -62,4 +62,3 @@
             </table>
         </div>
     </div>
-

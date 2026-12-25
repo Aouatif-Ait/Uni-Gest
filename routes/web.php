@@ -175,15 +175,15 @@ Route::middleware(['auth', 'role:Enseignant'])->prefix('enseignant')->group(func
     Route::prefix('')->group(function () {
 
         // Modules affectés à l'enseignant
-        Route::get('/mes-modules', [ ModuleController::class, 'mesModules' ])
+        Route::get('/mes-modules', [ ModuleController::class, 'mesmodules' ])
             ->name('Enseignant.modules');
 
         //Les modules de chaque filière
-        Route::get('/Mes_filieresModules', [ ModuleController::class,'mesfilieresmodules'])
+        Route::get('/Mes_filieresModules', [ ModuleController::class,'mesfilieres'])
             ->name('Enseignant.Filieresmodules');
 
         //La listes des étudiants pour chaque modules
-        Route::get('/Mes_etudiantsModule/{id}/{annee}', [ ModuleController::class, 'mesetudiantsModule'])
+        Route::get('/Mes_etudiantsModule/{id}/{annee}', [ ModuleController::class, 'mesetudiants'])
             ->name('Enseignant.Modulesetudiants');
     });
 

@@ -4,43 +4,53 @@ namespace App\Http\Controllers;
 
 use App\Models\Inscription;
 use App\Models\Anneeuniv;
+use App\Models\Filiere;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
-class ListeEtudiantsController extends Controller{
+class ListeEtudiantsController extends Controller
+{
+    public function listerEtudiants(Request $request)
+    {
+        // Récupérer les années universitaires
+        $annees = Anneeuniv::orderBy('date_debut', 'desc')->get();
 
-    //Récuperer l'années universetaire
-    private function recupererAnnee(){
-        $annee = Anneeuniv::whereDate('date_debut', '<=', now())
-            ->whereDate('date_fin', '>=', now())
-            ->first();
+        // Récupérer les filières
+        $filieres = Filiere::with('cycle')->orderBy('nom')->get();
 
-        abort_if(!$annee, 404, 'Aucune année universitaire active.');
+        // Validation
+        $request->validate([
+            'IDANNEE' => [
+                'nullable',
+                Rule::exists((new Anneeuniv)->getTable(), 'IDANNEE')
+            ],
 
-        return $annee;
-    }
+            'IDFILIERE' => [
+                'nullable',
+                Rule::exists((new Filiere)->getTable(), 'IDFILIERE')
+            ],
+        ]);
 
-    public function listerEtudiants(){
-        // Récupérer l'année universitaire actuelle
-        $annee = $this->recupererAnnee();
+        // Initialiser la liste
+        $etudiants = collect();
 
-        // Récupérer les inscriptions de l'année actuelle
-        $inscriptions = Inscription::with([
-            'etudiant.utilisateur',
-            'filiere.cycle'
-        ])
-            ->where('IDANNEE', $annee->IDANNEE)
+        // Filtrer les étudiants
+        if ($request->filled('IDANNEE') &&
+            $request->filled('IDFILIERE')) {
+
+            $etudiants = Inscription::with([
+                'etudiant.utilisateur',
+                'filiere.cycle'
+            ])
+            ->where('IDANNEE', $request->IDANNEE)
+            ->where('IDFILIERE', $request->IDFILIERE)
             ->get();
+        }
 
-        // Organiser les étudiants par Cycle puis par Filière
-        $cycles = $inscriptions
-            ->groupBy(function ($inscription) {
-                return $inscription->filiere->cycle->IDCYCLE;
-            })
-            ->map(function ($inscriptionsCycle) {
-                return $inscriptionsCycle->groupBy('IDFILIERE');
-            });
-
-        return view('Etudiant.liste', compact('cycles', 'annee'));
+        return view('Etudiant.liste', compact(
+            'annees',
+            'filieres',
+            'etudiants'
+        ));
     }
-
-
 }

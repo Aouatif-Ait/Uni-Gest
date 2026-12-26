@@ -37,4 +37,15 @@ class Examen extends Model{
             'IDSX'
         );
     }
+
+    public function notesEtudiants(): HasMany{
+
+        return $this->hasMany(
+            NoteEtudiant::class,
+            'IDEXAMEN',
+            'IDEXAMEN'
+        );
+    }
+
+    
 }

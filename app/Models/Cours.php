@@ -38,4 +38,12 @@ class Cours extends Model{
             'IDANNEE'
         );
     } 
+
+    public function module(): BelongsTo{
+        return $this->belongsTo(
+            Module::class,
+            'IDMODULE',
+            'IDMODULE'
+        );
+    }
 }

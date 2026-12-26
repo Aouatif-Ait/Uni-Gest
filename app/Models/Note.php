@@ -5,12 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Note extends Model{
 
     protected $table = 'Note';
     
-    protected $primary_key = 'IDNOTE';
+    protected $primaryKey = 'IDNOTE';
 
     public $timestamps = false;
 
@@ -30,4 +31,13 @@ class Note extends Model{
         );
     }
 
+    public function noteEtudiant(): HasOne{
+        return $this->hasOne(
+            NoteEtudiant::class,
+            'IDNOTE',
+            'IDNOTE'
+        );
+    }
+
+    
 }

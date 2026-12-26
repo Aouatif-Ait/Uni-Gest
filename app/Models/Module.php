@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 
 class Module extends Model{
-    protected $tabl = 'Module';
+    protected $table = 'Module';
     protected $primaryKey = 'IDMODULE';
     public $timestamps = false;
 
@@ -17,7 +17,6 @@ class Module extends Model{
         'intitule',
         'volume_horaire',
         'IDSEMESTRE',
-        'IDEXAMEN',
     ];
     public function semestre() : BelongsTo {
         return $this-> belongsTo(

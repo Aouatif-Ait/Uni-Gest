@@ -19,6 +19,9 @@ use App\Http\Controllers\ListeEnseignantsController;
 use App\Http\Controllers\ListeFilieresController;
 use App\Http\Controllers\AnnonceController;
 use App\Http\Controllers\ExamenController;
+use App\Http\Controllers\NoteEtudiantController;
+use App\Http\Controllers\EtudiantPfeController;
+
 
 // Routes publiques
 Route::get('/', function () {
@@ -284,8 +287,24 @@ Route::middleware(['auth', 'role:Etudiant']) ->prefix('etudiant') ->group(functi
         return view('Etudiant.etudiant');
     })->name('etudiant');
 
+    //Consulter Relevé des notes
+    Route::get('/notes', [NoteEtudiantController::class, 'index'])
+    ->name('notes');
+
+    // Consulter les sujets PFE
+    Route::get('/pfe/sujets', [EtudiantPfeController::class, 'index'])
+        ->name('PFE.sujets');
+
+    // Choisir des sujets PFE
+    Route::post('/pfe/sujets', [EtudiantPfeController::class, 'store'])
+        ->name('PFE.sujets.store');
+
+    Route::delete('/pfe/sujets/{id}', [EtudiantPfeController::class, 'destroy'])
+        ->name('PFE.sujets.destroy');
+
     // Consulter les annonces
     Route::get('/annonces', [ AnnonceController::class, 'afficherAnnonces' ])
         ->name('Annonces.index');
+    
 
 });

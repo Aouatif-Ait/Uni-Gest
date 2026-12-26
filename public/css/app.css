@@ -1201,3 +1201,103 @@ tbody tr:hover {
         scroll-behavior: auto !important;
     }
 }
+
+/* GESTION DES SUJETS PFE - ETUDIANT*/  
+.pfe-container {
+    padding: 25px;
+}
+.pfe-welcome {
+    background: linear-gradient(135deg, #8B1E3F, #C1121F);
+    color: white;
+    padding: 30px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+.pfe-welcome h1 {
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.pfe-welcome p {
+    margin: 0;
+    opacity: .9;
+}
+.pfe-section-title {
+    font-weight: 700;
+    color: #343a40;
+    margin-bottom: 18px;
+}
+.pfe-count {
+    background: #fff3e8;
+    color: #E85D04;
+    padding: 9px 16px;
+    border-radius: 20px;
+    font-weight: 700;
+}
+.pfe-card {
+    border: 1px solid #eee;
+    border-radius: 13px;
+    height: 100%;
+    transition: .25s;
+    overflow: hidden;
+}
+.pfe-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 7px 20px rgba(0,0,0,.09);
+}
+.pfe-card .card-body {
+    padding: 22px;
+}
+.pfe-card h5 {
+    font-weight: 700;
+    color: #8B1E3F;
+}
+.pfe-teacher {
+    color: #666;
+    font-size: 14px;
+}
+.pfe-description {
+    color: #666;
+    min-height: 65px;
+    line-height: 1.6;
+}
+.btn-choisir {
+    background: #8B1E3F;
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 7px;
+}
+.btn-choisir:hover {
+    background: #6d1731;
+    color: white;
+}
+.btn-retirer {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 7px 13px;
+    border-radius: 6px;
+}
+.pfe-choice-card {
+    background: #fff;
+    border-left: 4px solid #E85D04;
+    border-radius: 9px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    height: 100%;
+}
+.pfe-empty {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    color: #777;
+}
+.pfe-badge {
+    background: #e8f5e9;
+    color: #198754;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
